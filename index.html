@@ -70,9 +70,9 @@
   #itemGuideList span { color:var(--muted); }
   .field.last { margin-bottom:0; }
   #msg { color:#d6336c; font-weight:700; margin-left:.5em; }
-  #go, #lkGo { padding:.85em; border:0; border-radius:.8em; background:var(--accent); color:#fff; font-size:1.3em; font-weight:800;
+  #go { padding:.85em; border:0; border-radius:.8em; background:var(--accent); color:#fff; font-size:1.3em; font-weight:800;
         box-shadow:0 .4em 1.2em rgba(255,90,54,.35); }
-  #go:hover, #lkGo:hover:not(:disabled) { filter:brightness(1.05); }
+  #go:hover { filter:brightness(1.05); }
   .fs { border:1px solid var(--line); background:#fff; border-radius:.6em; padding:.4em .7em; font-size:.8em; color:var(--muted); white-space:nowrap; }
 
   /* ── 경기 화면 ── */
@@ -130,73 +130,12 @@
   .btns button { padding:.65em; border-radius:.6em; border:1px solid var(--line); background:#fff; font-size:.9em; }
   .btns button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
 
-  /* ── 최초 진입 메뉴 ── */
-  #menu { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.6em; padding:2em 3em;
-          background:linear-gradient(135deg,#fff3ec 0%,#eef3ff 100%); }
-  .menu-cards { display:grid; grid-template-columns:1fr 1fr; gap:1.4em; width:100%; max-width:46em; }
-  .menu-card { display:flex; flex-direction:column; align-items:center; gap:.5em; padding:1.8em 1.4em 1.5em;
-               background:var(--card); border:2px solid var(--line); border-radius:1.2em; cursor:pointer; font:inherit; color:var(--ink);
-               box-shadow:0 .4em 1.6em rgba(20,30,60,.07); transition:transform .12s, border-color .12s, box-shadow .12s; }
-  .menu-card:hover, .menu-card:focus-visible { transform:translateY(-.25em); border-color:var(--accent);
-               box-shadow:0 .8em 2em rgba(255,90,54,.18); outline:none; }
-  .menu-card .ico { font-size:4.2em; line-height:1; height:1.1em; display:flex; align-items:center; }
-  .menu-card .ico img { height:1.15em; }
-  .menu-card .ico img.icon3d { height:1.36em; margin:-.28em 0 -.2em;
-  }
-  .lk-empty .big img.icon3d { height:1.5em; image-rendering:auto; }
-  .menu-card .ico img.icon3d { filter:drop-shadow(0 .06em .08em rgba(20,30,60,.18)); }
-  .menu-card b { font-size:1.7em; font-weight:800; letter-spacing:-.02em; }
-  .menu-card span { color:var(--muted); font-size:.95em; }
-  .menu-card .go { margin-top:.5em; padding:.45em 1.4em; border-radius:2em; background:var(--accent); color:#fff; font-weight:800; font-size:.95em; }
   .back { border:1px solid var(--line); background:#fff; border-radius:.6em; padding:.4em .8em; font-size:.8em; color:var(--ink); font-weight:700; white-space:nowrap; }
   .brand .tools { margin-left:auto; align-self:flex-start; display:flex; gap:.5em; }
   .brand .tools .fs { margin:0; }
 
-  /* ── 럭키드로우 ── */
-  #lucky { display:grid; grid-template-columns:1.55fr 1fr; grid-template-rows:auto minmax(0,1fr); gap:1.3em 1.6em; padding:1.8em 3em 2.2em;
-           background:linear-gradient(135deg,#fff3ec 0%,#eef3ff 100%); }
-  .lk-stage { flex:1; min-height:0; display:grid; gap:.7em; padding:.8em; }
-  .lk-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4em; color:var(--muted); font-weight:600; text-align:center; }
-  .lk-empty .big { font-size:3.5em; }
-  .reel { position:relative; overflow:hidden; min-width:0; min-height:0; border-radius:.9em; border:2px solid var(--line);
-          background:linear-gradient(#ffffff, #f4f6fb); }
-  .reel::before, .reel::after { content:""; position:absolute; left:0; right:0; height:30%; pointer-events:none; z-index:2; }
-  .reel::before { top:0; background:linear-gradient(#ffffffee, #ffffff00); }
-  .reel::after { bottom:0; background:linear-gradient(#ffffff00, #ffffffee); }
-  .reel-strip { will-change:transform; }
-  .reel-strip.spinning { filter:blur(1.5px); }
-  .reel-item { height:var(--rh, 6em); display:flex; align-items:center; justify-content:center; padding:0 .4em;
-               font-weight:800; letter-spacing:-.02em; color:var(--ink); font-size:var(--fs, 2em); white-space:nowrap; overflow:hidden; }
-  .reel.stopped { border-color:var(--accent); background:linear-gradient(#fff, #fff4ef);
-                  box-shadow:0 0 0 .2em rgba(255,90,54,.18), 0 .5em 1.5em rgba(255,90,54,.25); animation:pop .28s cubic-bezier(.16,1,.3,1); }
-  .reel.stopped .reel-item { color:var(--accent); }
-  @keyframes pop { from { transform:scale(.92); } to { transform:scale(1); } }
-  .lk-ctrl { display:flex; align-items:center; gap:1em; flex-wrap:wrap; }
-  .lk-ctrl label { margin:0; display:flex; align-items:center; gap:.5em; font-size:.9em; font-weight:700; }
-  .lk-ctrl input[type=number] { width:4.5em; padding:.45em .6em; }
-  .lk-ctrl input[type=checkbox] { width:1.1em; height:1.1em; accent-color:var(--accent); }
-  .lk-chip { margin-left:auto; padding:.35em .9em; border-radius:2em; background:#f6f7fb; border:1px solid var(--line); font-size:.85em; font-weight:700; color:var(--muted); }
-  #lkGo:disabled { opacity:.5; cursor:default; box-shadow:none; }
-  .lk-btns { display:grid; grid-template-columns:1.25fr 1fr; gap:.8em; }
-  #lkRace { border:2px solid var(--accent); border-radius:.8em; background:#fff; color:var(--accent); font-size:1.05em; font-weight:800; padding:.6em .8em; line-height:1.25; }
-  #lkRace:hover:not(:disabled) { background:#fff4ef; }
-  #lkRace:disabled { opacity:.45; cursor:default; }
-  #lkRace small { display:block; font-size:.72em; font-weight:700; opacity:.85; }
-  .lk-names { flex:1; min-height:0; display:flex; flex-direction:column; }
-  #lkNames { flex:1; min-height:0; resize:none; line-height:1.5; }
-  .lk-wins { max-height:11em; display:flex; flex-direction:column; min-height:0; }
-  .lk-wins .head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:.5em; }
-  .lk-wins .head b { font-size:.85em; }
-  .lk-wins button { border:0; background:none; color:var(--muted); font-size:.8em; font-weight:700; padding:0; }
-  .lk-wins button:hover { color:var(--accent); }
-  #lkWinners { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.4em; overflow:auto; min-height:0; }
-  #lkWinners li { padding:.3em .75em; border-radius:2em; background:#fff4ef; border:1px solid #ffd5c8; font-size:.85em; font-weight:700; }
-  #lkWinners li i { font-style:normal; color:var(--accent); margin-right:.3em; }
-  .lk-wins .none { color:var(--muted); font-size:.85em; }
   /* 픽셀아트 아이콘 */
   .pxi { height:1.2em; width:auto; vertical-align:-.24em; image-rendering:pixelated; image-rendering:crisp-edges; }
-  .menu-card .ico img.pxi { height:1.1em; }
-  .lk-empty .big .pxi { height:1em; }
   .pl .medal .pxi { height:1em; vertical-align:0; }
   .lbl .pxi { height:1.15em; margin-right:.15em; }
   .toast .pxi { margin-right:.1em; }
@@ -208,67 +147,13 @@
 <body>
 <div id="app">
 
-<div id="menu" class="screen">
-  <div class="menu-cards">
-    <button class="menu-card" type="button" id="goLucky">
-      <div class="ico"><img class="pxi" data-px="slot" alt=""></div>
-      <b>럭키드로우</b>
-      <span>슬롯머신으로 당첨자를 뽑아요</span>
-      <div class="go">시작하기</div>
-    </button>
-    <button class="menu-card" type="button" id="goRace">
-      <div class="ico"><img class="pxi" data-px="flag" alt=""></div>
-      <b>리볼트</b>
-      <span>자동차 레이스로 순위를 정해요</span>
-      <div class="go">시작하기</div>
-    </button>
-  </div>
-</div>
-
-<div id="lucky" class="screen" hidden>
-  <div class="brand">
-    <div>
-      <h1>럭키드로우</h1>
-      <p class="sub">revolt</p>
-    </div>
-    <div class="tools">
-      <button class="back" type="button" data-menu>← 메뉴</button>
-      <button class="fs" type="button"><img class="pxi" data-px="full" alt=""> 전체화면</button>
-    </div>
-  </div>
-  <div class="col">
-    <div class="card lk-stage" id="lkStage"></div>
-    <div class="lk-ctrl">
-      <label>뽑을 인원 <input id="lkCount" type="number" min="1" max="12" value="1"></label>
-      <label><input id="lkExclude" type="checkbox" checked> 당첨자는 다음 추첨에서 제외</label>
-      <span class="lk-chip" id="lkRemain">남은 인원 0명</span>
-    </div>
-    <div class="lk-btns">
-      <button id="lkGo">추첨하기</button>
-      <button id="lkRace" type="button" title="럭키드로우 당첨자를 뺀 나머지가 리볼트 주자가 돼요">당첨자 빼고 리볼트</button>
-    </div>
-  </div>
-  <div class="col">
-    <div class="card lk-names">
-      <label for="lkNames">참가자 <span class="cnt" id="lkCountLabel">0명</span></label>
-      <textarea id="lkNames" placeholder="사람1&#10;사람2&#10;사람3&#10;사람4&#10;사람5&#10;사람6&#10;사람7&#10;사람8&#10;사람9&#10;사람10"></textarea>
-      <p class="hint">ENTER로 참가자를 구분해요. 리볼트와 같은 명단이에요.</p>
-    </div>
-    <div class="card lk-wins">
-      <div class="head"><b>당첨 기록 <span id="lkWinCount">0</span></b><button type="button" id="lkReset">초기화</button></div>
-      <ol id="lkWinners"></ol>
-    </div>
-  </div>
-</div>
-
-<div id="setup" class="screen" hidden>
+<div id="setup" class="screen">
   <div class="brand">
     <div>
       <h1>리볼트</h1>
       <p class="sub">revolt</p>
     </div>
     <div class="tools">
-      <button class="back" type="button" data-menu>← 메뉴</button>
       <button class="fs" type="button"><img class="pxi" data-px="full" alt=""> 전체화면</button>
     </div>
   </div>
@@ -1239,7 +1124,7 @@ function buildTerrain() {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx); g.computeVertexNormals();
-  scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: grassTex(), vertexColors: true })));
+  const ground = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: grassTex(), vertexColors: true })); ground.userData.ground = true; scene.add(ground);
   // 지형 바깥: 같은 풀 텍스처의 평지 (경계 높이 OUTER_Y와 맞물림)
   const outerTex = grassTex().clone(); outerTex.needsUpdate = true; outerTex.repeat.set(1000, 1000);
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshLambertMaterial({ map: outerTex, color: 0xe6e6e6 }));
@@ -3083,9 +2968,204 @@ function startFromSetup() {
   saveCfg();
   const st = $('seed').value.trim();
   const sd = st === '' ? (Math.random() * 0xFFFFFFFF) >>> 0 : (/^\d+$/.test(st) ? (Number(st) >>> 0) : hashSeed(st));
-  raceOrigin = 'setup';
   beginRace({ names, winN: podiumN, mode: cfg.mode, items: cfg.items, map: cfg.map, len: cfg.len }, sd);
 }
+
+
+/* =========================================================
+ *  v2 그래픽: 하늘 · 햇빛 그림자 · 구름 · 파티클 (모두 화면 전용 → Math.random, 경기 결과와 무관)
+ * ========================================================= */
+const SUN_DIR = new THREE.Vector3(45, 70, 25).normalize();
+const SHADOW_R = 80, SHADOW_MAP = 2048;                   // 카메라가 보는 곳 주변 ±80m만 그림자
+let sunLight = null, skyDome = null, sunSprite = null, cloudMesh = null, camShake = 0;
+let sunTexCache = null;
+function setupAtmosphere() {
+  const city = !!mapDef().city;
+  const horizon = city ? 0xcfe3f2 : 0xc4e6ff, zenith = city ? 0x5b9fe0 : 0x3f9ff2;
+  scene.background = new THREE.Color(horizon);
+  scene.fog = new THREE.Fog(horizon, 90, 360);
+  scene.add(new THREE.HemisphereLight(0xe2f0ff, city ? 0x7a7f8a : 0x6f8a58, 0.8));
+  // 햇빛 + 그림자 (그림자 영역은 매 프레임 카메라 초점으로 옮김)
+  sunLight = new THREE.DirectionalLight(0xfff0d6, 0.78);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
+  const sc = sunLight.shadow.camera;
+  sc.left = sc.bottom = -SHADOW_R; sc.right = sc.top = SHADOW_R; sc.near = 1; sc.far = 400; sc.updateProjectionMatrix();
+  sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.05;
+  scene.add(sunLight, sunLight.target);
+  // 하늘 돔: 지평선 → 천정 그라데이션 (안개 색 = 지평선 색)
+  const sg = new THREE.SphereGeometry(700, 24, 14), col = [], cH = new THREE.Color(horizon), cZ = new THREE.Color(zenith), c = new THREE.Color();
+  const pos = sg.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const k = clamp(pos.getY(i) / 700, 0, 1);
+    c.copy(cH).lerp(cZ, Math.pow(k, 0.55)); col.push(c.r, c.g, c.b);
+  }
+  sg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  skyDome = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  skyDome.renderOrder = -10; skyDome.frustumCulled = false; skyDome.userData.noShadow = true; scene.add(skyDome);
+  // 해 (부드러운 빛 번짐)
+  if (!sunTexCache) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,245,1)'); gr.addColorStop(0.16, 'rgba(255,250,220,0.95)');
+    gr.addColorStop(0.3, 'rgba(255,240,190,0.35)'); gr.addColorStop(1, 'rgba(255,240,190,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    sunTexCache = new THREE.CanvasTexture(cv); PERSIST.add(sunTexCache);
+  }
+  sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTexCache, fog: false, depthWrite: false, transparent: true }));
+  sunSprite.scale.setScalar(190); sunSprite.renderOrder = -9; scene.add(sunSprite);
+}
+// 복셀 구름: 코스 주변 하늘에 흩어 놓고 천천히 흘려보냄
+function buildClouds() {
+  const smp = courseSamples(60), ms = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), R = Math.random;
+  for (let i = 0; i < smp.length; i += 3) {
+    for (let k = 0; k < 2; k++) {
+      const cx = smp[i] + (R() - 0.5) * 520, cz = smp[i + 1] + (R() - 0.5) * 520, cy = 75 + R() * 45, sc = 0.8 + R() * 0.9;
+      const n = 3 + (R() * 4 | 0);
+      for (let j = 0; j < n; j++) {
+        const w = (10 + R() * 14) * sc, h = (3 + R() * 3) * sc, d = (8 + R() * 10) * sc;
+        m.compose(new THREE.Vector3(cx + (j - n / 2) * 7 * sc + R() * 4, cy + R() * 3, cz + (R() - 0.5) * 10 * sc), q, new THREE.Vector3(w, h, d));
+        ms.push(m.clone());
+      }
+    }
+  }
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  cloudMesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x9fb4c8, emissiveIntensity: 0.55 }), ms.length);
+  ms.forEach((mm, i) => cloudMesh.setMatrixAt(i, mm));
+  cloudMesh.frustumCulled = false; cloudMesh.userData.noShadow = true; scene.add(cloudMesh);
+}
+// 장면을 다 만든 뒤: 납작한 바닥류는 그림자를 받기만, 나머지는 드리우기도 함
+function enableShadows() {
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene.traverse(o => {
+    if (!o.isMesh || o.userData.noShadow) return;
+    setShadowFlags(o);
+  });
+}
+function setShadowFlags(o) {
+  const g = o.geometry;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const h = (g.boundingBox.max.y - g.boundingBox.min.y) * o.scale.y;
+  const mats = [].concat(o.material);
+  const see = mats.some(m => m.transparent && m.opacity < 1);
+  o.receiveShadow = !see;
+  o.castShadow = !see && !o.userData.ground && h > 0.35;
+}
+const _sv1 = new THREE.Vector3(), _sv2 = new THREE.Vector3(), _sv3 = new THREE.Vector3();
+function updateAtmosphere(rdt) {
+  if (!sunLight) return;
+  // 그림자 영역을 카메라 초점에 맞추되, 그림자 텍셀 단위로 맞춰 움직여 가장자리가 떨리지 않게
+  const texel = SHADOW_R * 2 / SHADOW_MAP;
+  const right = _sv1.set(0, 1, 0).cross(SUN_DIR).normalize(), up = _sv2.copy(SUN_DIR).cross(right);
+  const t = _sv3.copy(camLook);
+  const tx = t.dot(right), ty = t.dot(up);
+  t.addScaledVector(right, Math.round(tx / texel) * texel - tx).addScaledVector(up, Math.round(ty / texel) * texel - ty);
+  sunLight.target.position.copy(t);
+  sunLight.position.copy(t).addScaledVector(SUN_DIR, 200);
+  skyDome.position.copy(camera.position); skyDome.position.y = 0;
+  sunSprite.position.copy(camera.position).addScaledVector(SUN_DIR, 600);
+  if (cloudMesh) cloudMesh.position.x += rdt * 1.6;
+  // 폭발 흔들림
+  if (camShake > 0.002) {
+    camera.position.x += (Math.random() - 0.5) * camShake; camera.position.y += (Math.random() - 0.5) * camShake; camera.position.z += (Math.random() - 0.5) * camShake;
+    camShake *= Math.exp(-7 * rdt);
+  }
+}
+
+/* ---------- 파티클: 작은 복셀 조각 (인스턴스 하나로 그림) ---------- */
+const PFX = (() => {
+  const MAX = 1400, P = [];
+  let mesh = null;
+  const m4 = new THREE.Matrix4(), col = new THREE.Color();
+  function init() {
+    P.length = 0;
+    mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAX);
+    mesh.count = 0; mesh.frustumCulled = false; mesh.userData.noShadow = true;
+    mesh.setColorAt(0, col.set(0xffffff));
+    scene.add(mesh);
+  }
+  // o: x y z, vx vy vz, life, size, grav, drag, color(hex 숫자), grow(초당 크기 변화 배율)
+  function add(o) { if (P.length < MAX) { o.t = 0; P.push(o); } }
+  const R = (a, b) => a + Math.random() * (b - a);
+  function burst(pos, n, colors, o = {}) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = R(o.sp0 ?? 1.5, o.sp1 ?? 5);
+      add({ x: pos.x + R(-0.3, 0.3), y: pos.y + R(0, 0.5), z: pos.z + R(-0.3, 0.3),
+            vx: Math.cos(a) * sp, vy: R(o.up0 ?? 2, o.up1 ?? 6), vz: Math.sin(a) * sp,
+            life: R(o.life0 ?? 0.5, o.life1 ?? 1), size: R(o.size0 ?? 0.1, o.size1 ?? 0.22), grav: o.grav ?? 12, drag: o.drag ?? 0.6,
+            color: colors[(Math.random() * colors.length) | 0], grow: o.grow ?? 0, spin: true });
+    }
+  }
+  function update(rdt) {
+    if (!mesh) return;
+    let n = 0;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i]; p.t += rdt;
+      if (p.t >= p.life) { P[i--] = P[P.length - 1]; P.pop(); continue; }
+      const dk = Math.exp(-p.drag * rdt);
+      p.vx *= dk; p.vz *= dk; p.vy = p.vy * dk - p.grav * rdt;
+      p.x += p.vx * rdt; p.y += p.vy * rdt; p.z += p.vz * rdt;
+      if (p.floor !== undefined && p.y < p.floor) { p.y = p.floor; p.vy *= -0.35; p.vx *= 0.6; p.vz *= 0.6; }
+      const k = p.t / p.life, sz = p.size * (1 + p.grow * p.t) * (k > 0.6 ? (1 - k) / 0.4 : 1);
+      const e = m4.elements;
+      e[0] = sz; e[5] = sz; e[10] = sz; e[12] = p.x; e[13] = p.y; e[14] = p.z;
+      mesh.setMatrixAt(n, m4); mesh.setColorAt(n, col.setHex(p.color)); n++;
+    }
+    mesh.count = n;
+    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
+  return { init, add, burst, update, R, get n() { return P.length; }, MAX };
+})();
+const DUST = { trail: [0xcaa36e, 0xb98f5c, 0xdcb98a], track: [0xe3a48d, 0xd98c75, 0xf0c2b0], city: [0xb6b9c0, 0x9ea2aa, 0xcfd2d8] };
+const FLAME = [0xffd43b, 0xff922b, 0xfff3bf, 0xff6b1a], RAGE = [0xff6b6b, 0xe03131, 0xffa8a8], STARS = [0xfff3bf, 0xffd43b, 0xffffff];
+const CONFETTI = [0xff5a36, 0xffd43b, 0x4dabf7, 0x69db7c, 0xb197fc, 0xff8fab, 0xffffff];
+// 달리는 차 뒤 먼지·배기, 부스트 불꽃, 스핀 별, 아이템 획득, 결승 색종이
+function emitRaceFx(rdt) {
+  if (rdt <= 0) return;
+  const mapKey = race.map in DUST ? race.map : 'trail', dust = DUST[mapKey], R = PFX.R;
+  const cam = camera.position;
+  for (const r of runners) {
+    const P0 = r.root.position;
+    const near = (P0.x - cam.x) ** 2 + (P0.z - cam.z) ** 2 < 75 * 75;
+    if (r.state === 'down' && !r.fxDown) { r.fxDown = true; if (near) PFX.burst({ x: P0.x, y: P0.y + 0.8, z: P0.z }, 14, STARS, { sp0: 1, sp1: 3.5, up0: 2.5, up1: 5.5, size0: 0.1, size1: 0.2 }); }
+    if (r.state !== 'down') r.fxDown = false;
+    if (r.finished && !r.fxFin) {
+      r.fxFin = true;
+      const win = finishers.includes(r);
+      PFX.burst({ x: P0.x, y: P0.y + 1, z: P0.z }, win ? 70 : 10, CONFETTI, { sp0: 1, sp1: win ? 7 : 3, up0: 4, up1: win ? 11 : 6, life0: 1.2, life1: 2.4, grav: 7, drag: 1.4, size0: 0.1, size1: 0.2 });
+    }
+    if (!near || r.finished || r.state !== 'run' || r.ms < 2 || state !== 'running') continue;
+    const fx = r.fxBoost > 0 ? 1 : r.fxRage > 0 ? 2 : 0;
+    r.pAcc = (r.pAcc || 0) + rdt * (fx ? 46 : 3 + r.ms * 0.45);
+    if (PFX.n > PFX.MAX - 250 && !fx) { r.pAcc = 0; continue; }             // 여유가 없으면 먼지는 건너뜀
+    const yaw = r.root.rotation.y, fxX = Math.cos(yaw), fxZ = -Math.sin(yaw);  // 차 정면(+x) 방향
+    while (r.pAcc >= 1) {
+      r.pAcc -= 1;
+      const side = R(-0.4, 0.4), bx = P0.x - fxX * 1.15 - fxZ * side, bz = P0.z - fxZ * 1.15 + fxX * side;
+      if (fx) PFX.add({ x: bx, y: P0.y + R(0.25, 0.55), z: bz, vx: -fxX * R(2, 5) + R(-0.6, 0.6), vy: R(0.2, 1.6), vz: -fxZ * R(2, 5) + R(-0.6, 0.6),
+                        life: R(0.25, 0.5), size: R(0.16, 0.3), grav: -1.5, drag: 2, color: (fx === 1 ? FLAME : RAGE)[(Math.random() * 3) | 0], grow: 0 });
+      else PFX.add({ x: bx, y: P0.y + R(0.08, 0.25), z: bz, vx: -fxX * R(0.3, 1.4) + R(-0.5, 0.5), vy: R(0.4, 1.3), vz: -fxZ * R(0.3, 1.4) + R(-0.5, 0.5),
+                     life: R(0.35, 0.7), size: R(0.12, 0.2), grav: -0.6, drag: 1.5, color: dust[(Math.random() * dust.length) | 0], grow: 1.6 });
+    }
+  }
+  // 아이템 상자를 먹는 순간: 상자 색 조각이 튐
+  for (const it of items) {
+    if (it.taken && !it.fxTaken) { it.fxTaken = true; PFX.burst(it.mesh.position, 12, [parseInt(ITEM_TYPES[it.type].bg.slice(1), 16), 0xffffff], { sp0: 1, sp1: 4, up0: 2, up1: 5, life0: 0.4, life1: 0.8 }); }
+    if (!it.taken) it.fxTaken = false;
+  }
+  // 승부가 난 뒤: 결승선 위에서 색종이가 흩날림
+  if (state === 'ended' && endT < 4) {
+    confAcc += rdt * 90;
+    frameAt(trackLen, TF);
+    while (confAcc >= 1) {
+      confAcc -= 1;
+      const u = R(-8, 10), l = R(-trackW / 2 - 2, trackW / 2 + 2);
+      PFX.add({ x: TF.p.x + TF.t.x * u + TF.s.x * l, y: TF.p.y + R(7, 10), z: TF.p.z + TF.t.z * u + TF.s.z * l, vx: R(-1, 1), vy: R(-1, 0.5), vz: R(-1, 1),
+                life: R(2, 3.2), size: R(0.1, 0.2), grav: 2.2, drag: 1.2, color: CONFETTI[(Math.random() * CONFETTI.length) | 0], grow: 0, floor: TF.p.y + 0.06 });
+    }
+  }
+}
+let confAcc = 0;
 
 function beginRace(r, sd) {
   race = r; seed = sd;
@@ -3095,18 +3175,14 @@ function beginRace(r, sd) {
     renderer = new THREE.WebGLRenderer({ antialias: true });
     $('stage').appendChild(renderer.domElement);
   }
-  $('setup').hidden = true; $('menu').hidden = true; $('lucky').hidden = true; $('result').hidden = true; $('race').hidden = false;
+  $('setup').hidden = true; $('result').hidden = true; $('race').hidden = false;
   onResize();
 
   const n = race.names.length;
   trackW = clamp(10 + n * 0.1, 12, 16);
   initGeos();
   scene = new THREE.Scene();
-  const sky = mapDef().city ? 0xb8d8f0 : 0x9fd8ff;
-  scene.background = new THREE.Color(sky);
-  scene.fog = new THREE.Fog(sky, 90, 340);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x557755, 0.95));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(40, 80, 30); scene.add(sun);
+  setupAtmosphere();                           // 하늘 · 햇빛(그림자) · 안개
 
   // ── 이하 rng 소비 순서가 고정되어야 시드 재현이 됨 ──
   const M = mapDef();
@@ -3137,6 +3213,9 @@ function beginRace(r, sd) {
     scene.add(r.root);
   });
   buildScenery(); // 연출 전용(Math.random) — 경기 결과와 무관
+  buildClouds();
+  PFX.init(); confAcc = 0; camShake = 0;
+  enableShadows();
 
   finishers = []; frameFin = []; crossedList = []; projectiles = []; fxList = [];
   crossed = 0; finCount = 0; endT = 0; acc = 0; lastT = 0; hudT = 0;
@@ -3166,6 +3245,7 @@ function disposeScene() {
   for (const f of fxList) f.m.material.dispose();
   for (const p of projectiles) p.mark.material.dispose();
   scene = null; runners = []; items = []; projectiles = []; fxList = [];
+  sunLight = skyDome = sunSprite = cloudMesh = null;
   $('labels').innerHTML = '';
   state = 'idle';
 }
@@ -3178,7 +3258,7 @@ function onResize() {
   const pr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (stageW * stageH))));
   renderer.setPixelRatio(pr);
   renderer.setSize(stageW, stageH, false);
-  if (!camera) camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 800);
+  if (!camera) camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 1500);
   camera.aspect = stageW / stageH; camera.updateProjectionMatrix();
 }
 new ResizeObserver(onResize).observe($('app'));
@@ -3351,6 +3431,11 @@ function spawnBlast(p) {
   m.position.copy(TF.p).addScaledVector(TF.s, p.lat1); m.position.y += 0.3;
   scene.add(m);
   fxList.push({ m, t: 0, T: p.type === 'bomb' ? 0.55 : 0.7, R: cfgT.R, flat: p.type === 'water' });
+  // 파편 · 물방울 + 가까우면 화면 흔들림
+  if (p.type === 'bomb') {
+    PFX.burst(m.position, 46, [0xff7b00, 0xffd43b, 0x3b4048, 0x8a8f96], { sp0: 3, sp1: 11, up0: 4, up1: 12, life0: 0.6, life1: 1.3, size0: 0.14, size1: 0.34 });
+    const d = m.position.distanceTo(camera.position); if (d < 60) camShake = Math.max(camShake, 0.5 * (1 - d / 60));
+  } else PFX.burst(m.position, 60, [0x74c0fc, 0xa5d8ff, 0xffffff, 0x4dabf7], { sp0: 2, sp1: 9, up0: 3, up1: 9, life0: 0.6, life1: 1.2, size0: 0.1, size1: 0.24 });
 }
 // 텔레포트 번쩍 (화면 전용)
 function spawnFlash(d, lat) {
@@ -3359,6 +3444,7 @@ function spawnFlash(d, lat) {
   m.position.copy(TF.p).addScaledVector(TF.s, lat); m.position.y += 0.6;
   scene.add(m);
   fxList.push({ m, t: 0, T: 0.6, R: 1.4, flat: false });
+  PFX.burst(m.position, 20, [0x9775fa, 0xd0bfff, 0xffffff], { sp0: 1, sp1: 4, up0: 2, up1: 7, life0: 0.5, life1: 1, grav: 4 });
 }
 function updateFx(rdt) {
   for (let i = 0; i < fxList.length; i++) {
@@ -3477,14 +3563,20 @@ function syncVisuals(rdt) {
     } else if (r.state === 'down') {
       r.spin += rdt * 11; r.body.rotation.set(Math.sin(r.spin * 2) * 0.1, r.spin, 0);
     } else {
-      r.spin = 0; r.body.rotation.set(0, 0, Math.min(0.06, r.ms * 0.004));
+      // 좌우로 움직일 때 차체가 살짝 기울어짐 (롤)
+      const lv = rdt > 0 ? (r.lat - (r.latPrev ?? r.lat)) / rdt : 0;
+      r.roll = (r.roll || 0) + (clamp(lv * 0.07, -0.16, 0.16) - (r.roll || 0)) * Math.min(1, 8 * rdt);
+      r.spin = 0; r.body.rotation.set(r.roll, 0, Math.min(0.06, r.ms * 0.004));
     }
+    r.latPrev = r.lat;
     r.root.scale.setScalar(r.fxRage > 0 ? 1.3 : 1);
     const em = r.fxRage > 0 ? 0x880000 : r.fxBoost > 0 ? 0x775500 : 0x000000;
     for (const m of r.mats) m.emissive.setHex(em);
   }
   for (const it of items) if (!it.taken) {
     it.ph += rdt * 2; it.mesh.rotation.y = it.ph;
+    if (it.y0 === undefined) it.y0 = it.mesh.position.y;
+    it.mesh.position.y = it.y0 + Math.sin(it.ph * 1.3) * 0.1;          // 둥둥 떠 있음
     if (it.appear !== undefined && it.appear < 1) {                    // 다시 생길 때 톡 튀어나옴
       it.appear = Math.min(1, it.appear + rdt * 3.5);
       const k = it.appear, s = 1 + Math.sin(k * Math.PI) * 0.35;
@@ -3499,6 +3591,8 @@ function syncVisuals(rdt) {
     p.mark.material.opacity = 0.35 + 0.3 * Math.abs(Math.sin(p.t * 12));
   }
   updateFx(rdt);
+  emitRaceFx(rdt);
+  PFX.update(rdt);
 }
 
 // 결승 직전 카메라: 승부를 가를 주자가 결승 1.6초(경기 시간) 앞이면 결승선 옆으로 컷 전환.
@@ -3547,6 +3641,7 @@ function updateCamera(rdt) {
     camPos.lerp(tgt, k); camLook.lerp(TF2.p, k);
   }
   camera.position.copy(camPos); camera.lookAt(camLook);
+  updateAtmosphere(rdt);
 }
 
 const V = new THREE.Vector3();
@@ -3654,12 +3749,11 @@ function showResult() {
   $('moreWinners').textContent = extra.length ? '그 외 당첨: ' + extra.join(', ') : '';
   $('result').hidden = false;
 }
-let raceOrigin = 'setup';
 function backToSetup() {
   cancelAnimationFrame(animId);
   disposeScene();
   $('race').hidden = true; $('result').hidden = true;
-  showScreen(raceOrigin);                 // 리볼트 설정 또는 럭키드로우(당첨자 빼고 리볼트)로 복귀
+  showScreen();
 }
 
 /* =========================================================
@@ -3697,7 +3791,7 @@ $('btnReplay').onclick = () => beginRace(race, seed);
 $('btnAgain').onclick = () => beginRace(race, (Math.random() * 0xFFFFFFFF) >>> 0);
 
 /* =========================================================
- *  화면 전환: 메뉴(최초 진입) · 럭키드로우 · 리볼트 설정
+ *  설정 화면 · 아이템 소개
  * ========================================================= */
 // 아이템 소개 팝업 (설정 화면)
 (() => {
@@ -3717,184 +3811,16 @@ $('btnAgain').onclick = () => beginRace(race, (Math.random() * 0xFFFFFFFF) >>> 0
   $('itemGuide').addEventListener('click', e => { if (e.target === $('itemGuide')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
-function showScreen(id) {
-  for (const s of ['menu', 'lucky', 'setup']) $(s).hidden = s !== id;
-  if (id === 'setup') { $('names').value = cfg.names; updateCount(); }
-  if (id === 'lucky') { $('lkNames').value = cfg.names; LK.render(); }
+// 화면은 리볼트 설정 하나뿐 (경기 · 결과는 그 위에 겹쳐 뜸)
+function showScreen() {
+  $('setup').hidden = false;
+  $('names').value = cfg.names; updateCount();
 }
-$('goLucky').onclick = () => showScreen('lucky');
-$('goRace').onclick = () => showScreen('setup');
-document.querySelectorAll('[data-menu]').forEach(b => { b.onclick = () => { if (!LK.spinning) showScreen('menu'); }; });
-// 리볼트 명단도 입력 즉시 저장 → 럭키드로우와 같은 명단을 씀
+// 명단은 입력 즉시 저장
 $('names').addEventListener('input', () => { cfg.names = $('names').value; saveCfg(); });
 
-/* =========================================================
- *  럭키드로우 (슬롯머신)
- *  - 당첨자는 먼저 공정하게 뽑아 두고(Fisher–Yates 부분 셔플), 릴은 그 결과를 보여주는 연출
- *  - 릴은 들러리 이름들을 빠르게 지나 감속(easeOutQuint)하며 마지막 칸(당첨자)에 멈춤
- *  - 여러 명이면 릴마다 조금씩 늦게 멈춰 마지막까지 긴장감 유지
- * ========================================================= */
-const LK = (() => {
-  let winners = [], spinning = false, anims = [];
-  const names = () => [...new Set(parseNames(cfg.names))];            // 중복 이름은 한 번만
-  const pool = () => $('lkExclude').checked ? names().filter(n => !winners.includes(n)) : names();
-  // 공정한 무작위 추첨: 앞의 count개만 교환하는 Fisher–Yates
-  function pickRandom(arr, count) {
-    const a = arr.slice(), n = Math.min(count, a.length);
-    for (let i = 0; i < n; i++) {
-      const j = i + Math.floor(Math.random() * (a.length - i));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a.slice(0, n);
-  }
-  function stageEmpty() {
-    const st = $('lkStage'); st.innerHTML = ''; st.style.gridTemplateColumns = '1fr'; st.style.gridAutoRows = '1fr';
-    const e = document.createElement('div'); e.className = 'lk-empty';
-    e.innerHTML = '<div class="big">' + (SLOT3D_URL ? `<img class="icon3d" alt="" src="${SLOT3D_URL}">` : pxHTML('slot')) + '</div><div>추첨하기를 누르면 슬롯이 돌아가요</div>';
-    st.append(e);
-  }
-  function draw() {
-    if (spinning) return;
-    const p = pool();
-    const count = Math.min(clamp(parseInt($('lkCount').value) || 1, 1, 12), p.length);
-    if (count <= 0) return;
-    const picked = pickRandom(p, count);
-    anims.forEach(cancelAnimationFrame); anims = [];
-    spinning = true; render();
-    const st = $('lkStage'); st.innerHTML = '';
-    const cols = count <= 3 ? count : count <= 8 ? Math.ceil(count / 2) : Math.ceil(count / 3);
-    st.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-    st.style.gridAutoRows = 'minmax(0, 1fr)';
-    const decoys = names();
-    let pending = count;
-    const stagger = Math.min(750, 3600 / Math.max(1, count - 1));
-    picked.forEach((winner, i) => {
-      const reel = document.createElement('div'); reel.className = 'reel';
-      const strip = document.createElement('div'); strip.className = 'reel-strip spinning';
-      const len = 26 + i * 5;
-      const seq = [];
-      for (let k = 0; k < len - 1; k++) seq.push(decoys[Math.floor(Math.random() * decoys.length)]);
-      seq.push(winner);                                                  // 마지막 칸 = 당첨자
-      let last = null;
-      for (const nm of seq) { const it = document.createElement('div'); it.className = 'reel-item'; it.textContent = nm; strip.append(it); last = it; }
-      reel.append(strip); st.append(reel);
-      const duration = 2400 + i * stagger, start = performance.now();
-      const fit = () => {                                                // 칸 높이·글자 크기 = 릴 크기에 맞춤
-        const h = reel.clientHeight, w = reel.clientWidth;
-        const longest = Math.max(...seq.map(s => s.length), 2);
-        reel.style.setProperty('--rh', h + 'px');
-        reel.style.setProperty('--fs', Math.max(12, Math.min(h * 0.34, (w - 16) / (longest * 1.05))) + 'px');
-        return h;
-      };
-      const tick = now => {
-        const h = fit();
-        const t = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - t, 5);
-        strip.style.transform = `translateY(${-(seq.length - 1) * h * eased}px)`;
-        if (t < 1) {
-          if (t > 0.9) strip.classList.remove('spinning');
-          anims.push(requestAnimationFrame(tick));
-          return;
-        }
-        strip.replaceChildren(last); strip.style.transform = 'none'; strip.classList.remove('spinning');
-        reel.classList.add('stopped');
-        if (!winners.includes(winner)) winners.push(winner);             // 공개되는 순간 당첨 확정
-        if (--pending === 0) spinning = false;
-        render();
-      };
-      anims.push(requestAnimationFrame(tick));
-    });
-  }
-  function render() {
-    const all = names(), remain = pool().length;
-    $('lkCountLabel').textContent = all.length + '명';
-    $('lkRemain').textContent = '남은 인원 ' + remain + '명';
-    $('lkGo').disabled = spinning || remain === 0;
-    $('lkGo').textContent = spinning ? '추첨 중…' : winners.length ? '다시 추첨' : '추첨하기';
-    $('lkCount').disabled = spinning; $('lkExclude').disabled = spinning;
-    const runnersLeft = all.filter(n => !winners.includes(n)).length;      // 당첨자는 항상 주자에서 제외
-    $('lkRace').disabled = spinning || winners.length === 0 || runnersLeft < 2;
-    $('lkRace').innerHTML = '당첨자 빼고 리볼트<small>' +
-      (winners.length === 0 ? '먼저 추첨을 해 주세요' : runnersLeft < 2 ? '남은 인원이 2명 이상이어야 해요' : '남은 ' + runnersLeft + '명이 주자로 출전') + '</small>';
-    $('lkWinCount').textContent = winners.length;
-    const ul = $('lkWinners'); ul.innerHTML = '';
-    if (!winners.length) { const li = document.createElement('li'); li.className = 'none'; li.style.cssText = 'background:none;border:0;padding:0'; li.textContent = '아직 당첨자가 없어요'; ul.append(li); }
-    winners.forEach((w, i) => { const li = document.createElement('li'); const n = document.createElement('i'); n.textContent = (i + 1) + '.'; li.append(n, document.createTextNode(w)); ul.append(li); });
-    if (!spinning && !$('lkStage').querySelector('.reel')) stageEmpty();
-  }
-  $('lkGo').onclick = draw;
-  // 당첨자를 뺀 나머지로 바로 리볼트 경기 (설정은 리볼트 화면의 맵·거리·순위 방식·아이템 그대로, 저장된 명단은 그대로 둠)
-  $('lkRace').onclick = () => {
-    if (spinning) return;
-    const runnersNames = names().filter(n => !winners.includes(n));
-    if (runnersNames.length < 2 || winners.length === 0) return;
-    raceOrigin = 'lucky';
-    beginRace({ names: runnersNames.slice(0, MAX_N), winN: Math.min(3, runnersNames.length - 1), mode: cfg.mode, items: cfg.items,
-                map: cfg.map, len: cfg.len }, (Math.random() * 0xFFFFFFFF) >>> 0);
-  };
-  $('lkReset').onclick = () => { if (spinning) return; winners = []; anims.forEach(cancelAnimationFrame); anims = []; stageEmpty(); render(); };
-  $('lkNames').addEventListener('input', () => { cfg.names = $('lkNames').value; saveCfg(); render(); });
-  $('lkExclude').addEventListener('change', render);
-  return { render, get spinning() { return spinning; }, get winners() { return winners; } };
-})();
-showScreen('menu');
+showScreen();
 
-// 메뉴 카드 그림: 3D 복셀 모델을 비스듬한 정면에서 한 번 그려 PNG로 씀 (WebGL이 안 되면 기존 그림 유지)
-function renderIcon(obj, center, dir, dist) {
-  const W = 360, H = 360;
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  r.setPixelRatio(1); r.setSize(W, H, false);
-  const sc = new THREE.Scene();
-  sc.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.0));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(3, 5, 4); sc.add(sun);
-  sc.add(obj);
-  const cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 50);
-  cam.position.copy(center).addScaledVector(dir.clone().normalize(), dist); cam.lookAt(center);
-  r.render(sc, cam);
-  const url = r.domElement.toDataURL('image/png');
-  r.dispose(); r.forceContextLoss();
-  return url;
-}
-// Voxel Emoji Set 의 🎰 슬롯머신 (박스 구성 그대로, 단위 ×VOX_P)
-function buildSlotMachine() {
-  const g = new THREE.Group(), noise = pixelNoise(4, 4);
-  const box = (color, [w, h, d], [x, y, z], faceMap) => {
-    const plain = new THREE.MeshLambertMaterial({ color, map: noise });
-    const mats = faceMap ? [plain, plain, plain, plain, new THREE.MeshLambertMaterial({ color, map: faceMap }), plain] : plain;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w * VOX_P, h * VOX_P, d * VOX_P), mats);
-    m.position.set(x * VOX_P, y * VOX_P, z * VOX_P); g.add(m); return m;
-  };
-  box('#2b2b2e', [20, 3, 13], [0, 1.5, 0]);          // 받침
-  box('#d8322a', [18, 20, 12], [0, 13, 0]);          // 빨간 몸체
-  box('#f7cc1e', [20, 3, 13], [0, 24.5, 0]);         // 노란 뚜껑
-  box('#dfac12', [12, 4, 5], [0, 28, 0]);            // 간판
-  box('#2b2b2e', [16, 9, 0.6], [0, 16, 6.2]);        // 창
-  const seven = pixelNoise(8, 12, gg => {             // 릴의 빨간 7
-    gg.fillStyle = '#d8322a'; gg.fillRect(1, 2, 6, 2);
-    [[5, 4], [5, 5], [4, 6], [4, 7], [3, 8], [3, 9]].forEach(([x, y]) => gg.fillRect(x, y, 2, 1));
-  });
-  [-5, 0, 5].forEach(x => box('#f7f6f1', [4, 6, 0.8], [x, 16, 6.4], seven));
-  box('#f7cc1e', [10, 2, 3], [0, 5, 6.5]);           // 동전 받침
-  box('#f7cc1e', [3, 1.5, 2], [-4, 9.5, 6.4]);       // 버튼
-  box('#8d9196', [2, 4, 4], [10, 12, 0]);            // 레버 받침
-  box('#a3a7ab', [1.4, 11, 1.4], [11.5, 18, 0]);     // 레버
-  box('#b02822', [3.4, 3.4, 3.4], [11.5, 24.5, 0]);  // 레버 손잡이
-  return g;
-}
-let SLOT3D_URL = null;
-try {
-  // 리볼트: 경기용 복셀 자동차(F1)
-  const carGroup = new THREE.Group(); const cm = carMesh(0, '#d8322a'); cm.scale.setScalar(1); carGroup.add(cm);
-  // 차 크기가 바뀌어도 잘리지 않게 바운딩 구에 맞춰 카메라 거리를 정함 (FOV 28°, 긴 차체라 구보다 조금 당겨 찍음)
-  const carSph = new THREE.Box3().setFromObject(carGroup).getBoundingSphere(new THREE.Sphere());
-  const carURL = renderIcon(carGroup, carSph.center, new THREE.Vector3(0.55, 0.5, 1),
-                            carSph.radius / Math.sin(THREE.MathUtils.degToRad(14)) * 0.93);
-  const di = document.querySelector('#goRace .ico img'); di.src = carURL; di.classList.remove('pxi'); di.classList.add('icon3d');
-  // 럭키드로우: 복셀 슬롯머신
-  SLOT3D_URL = renderIcon(buildSlotMachine(), new THREE.Vector3(0.08, 0.72, 0), new THREE.Vector3(0.38, 0.22, 1), 3.6);
-  const si = document.querySelector('#goLucky .ico img'); si.src = SLOT3D_URL; si.classList.remove('pxi'); si.classList.add('icon3d');
-  if (!$('lucky').hidden) LK.render();
-} catch (e) { /* WebGL이 안 되면 픽셀 아이콘·로고 그대로 */ }
 // 나무·바위 복셀 모델은 처음 만들 때 1초 가까이 걸리므로, 페이지가 뜬 뒤 미리 만들어 둔다
 setTimeout(() => { try { sceneryTemplates(); } catch (e) {} }, 300);
 </script>

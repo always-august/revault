@@ -1871,7 +1871,7 @@ const PARK = (() => {
   return { get };
 })();
 /* =========================================================
- *  도시 v2 — 맨해튼풍 시가지 (복셀 건물 대신 창문 격자 건물 · 매끈한 도로 · 가로등 · 가로수)
+ *  도시 v2 — 맨해튼풍 시가지 (복셀 건물 대신 창문 격자 건물 · 매끈한 도로 · 가로등)
  *  - 건물: 상자 덩어리에 창문 타일 텍스처(8칸 × 8층)를 반복, 불 켜진 창은 발광 텍스처 → 해질녘·밤에 켜짐
  *  - 코스 옆 블록은 36m 이하(전체 보기 카메라가 그 위를 지나감), 그 뒤로 갈수록 고층
  *  - 전부 연출 전용(Math.random) → 경기 결과와 무관
@@ -2084,7 +2084,7 @@ function buildCity(camA, camB, boards) {
     if (!tower && R() < 0.45) { const tx = cx + rr(-W / 3, W / 3), tz = cz + rr(-D / 3, D / 3); slab(tx, tz, 0.3, 0.3, y + 0.7, y + 3.4, dark); slab(tx, tz, 2.6, 2.6, y + 3.4, y + 6.4, [0.36, 0.25, 0.18]); }
     if (tower && R() < 0.5) slab(cx, cz, 0.5, 0.5, y + 0.7, y + 0.7 + rr(14, 34), dark);
   };
-  const props = { lamp: [], tree: [] };
+  const props = { lamp: [] };
   for (let i = I0; i < I1; i++) for (let j = J0; j < J1; j++) {
     const cx = vx(i) + B / 2, cz = hz(j) + B / 2, dC = distCourse(cx, cz);
     if (dC > 330) continue;
@@ -2105,13 +2105,13 @@ function buildCity(camA, camB, boards) {
     else if (u < 0.6) { lot(-q, -q, h, h); lot(q, -q, h, h); lot(-q, q, h, h); lot(q, q, h, h); }
     else if (u < 0.8) { lot(0, -q, S, h); lot(-q, q, h, h); lot(q, q, h, h); }
     else { lot(-q, 0, h, S); lot(q, -q, h, h); lot(q, q, h, h); }
-    // 인도 가장자리: 가로수 · 가로등 (코스에서 가까운 블록만)
+    // 인도 가장자리: 가로등 (코스에서 가까운 블록만)
     if (dC < 130) for (let e = 0; e < 4; e++) {
       const ex = [0, 1, 0, -1][e], ez = [1, 0, -1, 0][e], tx = -ez, tz = ex, off = hs - 1.1;
-      for (let k = 0, t = -hs + 5; t <= hs - 5; t += 8, k++) {
+      for (const t of [-hs / 2, hs / 2]) {                     // 블록 한 변에 2개
         const x = cx + ex * off + tx * t, z = cz + ez * off + tz * t;
         if (blocked(x, z, 1.2)) continue;
-        (k % 3 === 1 ? props.lamp : props.tree).push([x, z, Math.atan2(-ex, -ez)]);
+        props.lamp.push([x, z, Math.atan2(-ex, -ez)]);
       }
     }
   }
@@ -2147,22 +2147,6 @@ function buildCity(camA, camB, boards) {
       const sp = new THREE.Sprite(NYC.lampGlow); sp.position.set(x + fx * 2.0, CURB + 7.05, z + fz * 2.0); sp.scale.setScalar(2.4); sp.userData.noShadow = true; scene.add(sp);
     });
     scene.add(pole, arm, head, pool);
-  }
-  // 가로수: 줄기 + 둥근 잎 덩어리 2개
-  const nT = props.tree.length;
-  if (nT) {
-    const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.17, 3.2, 7), std({ color: 0x4a382b }), nT);
-    const leafG = new THREE.IcosahedronGeometry(1, 2);
-    const leaf = new THREE.InstancedMesh(leafG, std({ color: 0xffffff, roughness: 1 }), nT * 2);
-    const c = new THREE.Color();
-    props.tree.forEach(([x, z], i) => {
-      const s = rr(0.85, 1.25);
-      put(trunk, i, x, CURB + 1.6, z, R() * 6);
-      put(leaf, i * 2, x, CURB + 4.1 * s, z, R() * 6, 1.9 * s, 1.7 * s, 1.9 * s);
-      put(leaf, i * 2 + 1, x + rr(-0.6, 0.6), CURB + 5.3 * s, z + rr(-0.6, 0.6), R() * 6, 1.35 * s, 1.25 * s, 1.35 * s);
-      c.setHSL(rr(0.25, 0.33), rr(0.4, 0.55), rr(0.2, 0.3)); leaf.setColorAt(i * 2, c); leaf.setColorAt(i * 2 + 1, c.offsetHSL(0, 0, 0.04));
-    });
-    scene.add(trunk, leaf);
   }
 }
 function buildScenery() {

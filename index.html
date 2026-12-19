@@ -36,6 +36,8 @@
   .brand .fs { margin-left:auto; align-self:flex-start; }
   /* 결과 창 하단 후원: 구분선 아래 세로 배치, 로고 높이 2.4em(이전 1.2em의 2배) */
   .brand h1 { margin:0; font-size:2.3em; letter-spacing:-.02em; }
+  .brand-logo { display:flex; padding:.28em .5em; background:#1c1e1f; border-radius:.35em; box-shadow:0 .15em .6em rgba(20,30,60,.18); }
+  .brand-logo img { height:1.75em; display:block; }
   .sub { margin:.3em 0 0; color:var(--muted); font-size:.92em; line-height:1.45; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:1em; padding:1.3em 1.4em;
           box-shadow:0 .4em 1.6em rgba(20,30,60,.07); }
@@ -149,10 +151,7 @@
 
 <div id="setup" class="screen">
   <div class="brand">
-    <div>
-      <h1>리볼트</h1>
-      <p class="sub">revolt</p>
-    </div>
+    <h1 class="brand-logo"><img src="assets/revolt-logo.png" alt="REVOLT RANDOM RACE"></h1>
     <div class="tools">
       <button class="fs" type="button"><img class="pxi" data-px="full" alt=""> 전체화면</button>
     </div>

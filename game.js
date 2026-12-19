@@ -2657,7 +2657,7 @@ function makeRunner(name, i) {
   if (!voxNoise) voxNoise = pixelNoise(8, 8);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: voxNoise });   // 부스트·폭주 발광용 러너별 재질
   const car = carMesh(sp.ti, sp.color, mat); body.add(car);
-  if (NYC.headGlow) { const hl = new THREE.Sprite(NYC.headGlow); hl.position.set(1.0, 0.5, 0); hl.scale.setScalar(1.7); hl.userData.noShadow = true; body.add(hl); }
+  if (NYC.headGlow) { const hl = new THREE.Sprite(NYC.headGlow); hl.position.set(1.05, 0.45, 0); hl.scale.setScalar(1.25); hl.userData.noShadow = true; body.add(hl); }
   const label = document.createElement('div');
   label.className = 'lbl'; label.textContent = name;
   label.style.borderLeftColor = sp.color;
@@ -2694,7 +2694,7 @@ function startFromSetup() {
   saveCfg();
   const st = $('seed').value.trim();
   const sd = st === '' ? (Math.random() * 0xFFFFFFFF) >>> 0 : (/^\d+$/.test(st) ? (Number(st) >>> 0) : hashSeed(st));
-  beginRace({ names, winN: podiumN, mode: cfg.mode, items: cfg.items, map: cfg.map, len: cfg.len }, sd);
+  beginRace({ names, winN: podiumN, mode: cfg.mode, items: cfg.items, map: cfg.map, len: cfg.len, tod: $('tod').value }, sd);
 }
 
 
@@ -2730,7 +2730,6 @@ function skyColors(T) {                                   // 하늘 돔 정점 �
 }
 function applyTOD(key) {
   if (TOD[key]) tod = key;
-  try { localStorage.setItem('rv-tod', tod); } catch (e) {}
   const T = TOD[tod];
   if (!scene) return;
   SUN_DIR.set(...T.sun).normalize();
@@ -2756,7 +2755,6 @@ function applyTOD(key) {
     if (envRT) envRT.dispose(); envRT = rt; pm.dispose();
   }
   PFX.tint({ golden: 0.85, midday: 1, blue: 0.5, night: 0.32 }[tod]);       // 먼지·조각이 밤에 하얗게 뜨지 않게
-  document.querySelectorAll('#todBar button').forEach(b => b.classList.toggle('on', b.dataset.tod === tod));
 }
 function setupAtmosphere() {
   const T = TOD[tod];
@@ -3023,6 +3021,7 @@ function beginRace(r, sd) {
   trackW = clamp(10 + n * 0.1, 12, 16);
   initGeos();
   scene = new THREE.Scene();
+  if (TOD[race.tod]) tod = race.tod;           // 방 설정에서 고른 시간대 (참가자 모드는 방장이 정한 값)
   setupAtmosphere();                           // 하늘 · 햇빛(그림자) · 안개
 
   // ── 이하 rng 소비 순서가 고정되어야 시드 재현이 됨 ──
@@ -3769,7 +3768,7 @@ const ROOM = (() => {
   function start() {
     if (roster.length < 2) return;
     cur = { ids: roster.map(p => p.id), names: roster.map(p => p.name), cars: roster.map(p => p.k), winN: Math.min(3, roster.length - 1),
-            map: 'city', len: $('lbLen').value, mode: $('lbMode').value, items: clamp(parseInt($('lbItems').value) || 0, 0, 60),
+            map: 'city', tod: $('lbTod').value, len: $('lbLen').value, mode: $('lbMode').value, items: clamp(parseInt($('lbItems').value) || 0, 0, 60),
             seed: (Math.random() * 0xFFFFFFFF) >>> 0, startAt: Date.now() + 4500 };
     phase = 'racing'; publishState(); startRace(cur);
   }
@@ -3794,7 +3793,7 @@ const ROOM = (() => {
   function startRace(rc) {
     R.racing = true; R.startAt = rc.startAt; R.clock = 0;
     R.me = R.role === 'player' ? rc.ids.indexOf(myId) : -1;
-    beginRace({ names: rc.names, cars: rc.cars, winN: rc.winN, mode: rc.mode, items: rc.items, map: rc.map, len: rc.len }, rc.seed);
+    beginRace({ names: rc.names, cars: rc.cars, winN: rc.winN, mode: rc.mode, items: rc.items, map: rc.map, len: rc.len, tod: rc.tod }, rc.seed);
     $('myRank').hidden = R.me < 0;
     if (R.me >= 0) {                                                     // 참가자: 내 차 뒤에서 시작
       const me = runners[R.me];
@@ -3955,7 +3954,8 @@ const ROOM = (() => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
 // 화면: 홈 · 일반 모드 설정 · 대기실(방장) · 입장/대기(참가자). 경기 · 결과는 그 위에 겹쳐 뜸
-document.querySelectorAll('#todBar button').forEach(b => { b.onclick = () => applyTOD(b.dataset.tod); });
+// 시간대는 방 설정에서 고름 (마지막 선택을 기억)
+for (const id of ['tod', 'lbTod']) { $(id).value = tod; $(id).onchange = () => { tod = $(id).value; try { localStorage.setItem('rv-tod', tod); } catch (e) {} $('tod').value = $('lbTod').value = tod; }; }
 function showScreen(id = 'setup') {
   // 설정(일반 모드)·대기실(참가자 모드)은 홈 위에 뜨는 모달 → 그때는 홈도 같이 보임
   for (const s of SCREENS) $(s).hidden = !(s === id || (s === 'home' && (id === 'setup' || id === 'lobby')));

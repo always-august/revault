@@ -333,6 +333,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
  * ========================================================= */
 const DT = 1 / 60;            // 고정 시뮬레이션 스텝 (프레임레이트와 무관하게 결과 동일)
 const MAX_N = 200;
+const SCREENS = ['home', 'setup', 'lobby', 'join', 'wait'];
 // desc: 설정 화면 '아이템 소개'에 나오는 설명
 const ITEM_TYPES = {
   boost:    { px: 'boost', bg: '#ffd43b', label: '부스트', desc: '2.5초간 속도 ×1.5' },
@@ -2661,7 +2662,7 @@ function carMesh(ti, color, mat) {
 }
 
 function makeRunner(name, i) {
-  const sp = CAR.spec(i);
+  const sp = CAR.spec(race && race.cars ? race.cars[i] : i);   // 참가자 모드: 방장이 정해 준 차 번호
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   if (!voxNoise) voxNoise = pixelNoise(8, 8);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: voxNoise });   // 부스트·폭주 발광용 러너별 재질
@@ -2911,7 +2912,8 @@ function beginRace(r, sd) {
     renderer = new THREE.WebGLRenderer({ antialias: true });
     $('stage').appendChild(renderer.domElement);
   }
-  $('setup').hidden = true; $('result').hidden = true; $('race').hidden = false;
+  for (const id of SCREENS) $(id).hidden = true;
+  $('result').hidden = true; $('race').hidden = false;
   onResize();
 
   const n = race.names.length;
@@ -2931,7 +2933,7 @@ function beginRace(r, sd) {
     curve = new THREE.CatmullRomCurve3(buildPath());
     curve.arcLengthDivisions = 800;
   }
-  trackLen = curve.getLength();
+  trackLen = Math.round(curve.getLength() * 1000) / 1000;   // mm 단위로 맞춤 → 브라우저 엔진이 달라도 같은 값 (참가자 모드 동기화)
   buildLUT();
   buildTrackMesh();
   if (M.S && Number.isInteger(lenDef().laps)) buildGate(0, true);   // 정수 바퀴면 출발·결승 게이트가 같은 자리
@@ -2995,7 +2997,7 @@ function onResize() {
   renderer.setPixelRatio(pr);
   renderer.setSize(stageW, stageH, false);
   if (!camera) camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 1500);
-  camera.aspect = stageW / stageH; camera.updateProjectionMatrix();
+  camera.aspect = stageW / stageH; camera.fov = camera.aspect < 1 ? 78 : 55; camera.updateProjectionMatrix();   // 세로 화면(폰)은 더 넓게
 }
 new ResizeObserver(onResize).observe($('app'));
 
@@ -3353,13 +3355,19 @@ function nearFinish() {
 function updateCamera(rdt) {
   const un = runners.filter(r => !r.finished);
   const k = 1 - Math.exp(-3 * rdt);
-  if (!finishCam && !finishCamSkip && nearFinish()) {     // 장면 전환(컷): 보간 없이 바로 이동
+  if (!finishCam && !finishCamSkip && camMode !== 'me' && nearFinish()) {     // 장면 전환(컷): 보간 없이 바로 이동
     finishCam = true;
     finishCamPose(camPos, camLook);
   }
   if (finishCam) {
     finishCamPose(TF2.p, TF3.p);                          // 고정 앵글 유지
     camPos.copy(TF2.p); camLook.copy(TF3.p);
+  } else if (camMode === 'me' && runners[ROOM.me]) {
+    // 참가자: 내 차 바로 뒤에서 따라감 (좌우 움직임도 따라감)
+    const me = runners[ROOM.me], fd = Math.min(me.d, trackLen + 6), tall = camera.aspect < 1;
+    frameAt(fd - (tall ? 9 : 7.5), TF2); TF2.p.addScaledVector(TF2.s, me.lat * 0.85); TF2.p.y += tall ? 4.6 : 3.6;
+    frameAt(fd + 7, TF3); TF3.p.addScaledVector(TF3.s, me.lat * 0.6); TF3.p.y += 1;
+    camPos.lerp(TF2.p, 1 - Math.exp(-5 * rdt)); camLook.lerp(TF3.p, 1 - Math.exp(-5 * rdt));
   } else if (camMode === 'follow' || camMode === 'last') {
     // 1등: 아직 달리는 사람 중 선두 / 꼴등: 아직 달리는 사람 중 맨 뒤 (같은 뒤쪽 추적 앵글)
     const pick = camMode === 'last' ? (a, b) => (b.d < a.d ? b : a) : (a, b) => (b.d > a.d ? b : a);
@@ -3410,6 +3418,9 @@ function updateHUD() {
   // 전체 순위: 결승 통과 순서 → 그 뒤 현재 위치
   const order = runners.slice().sort((a, b) =>
     (a.finished && b.finished) ? a.finOrder - b.finOrder : a.finished ? -1 : b.finished ? 1 : b.d - a.d);
+  if (ROOM.me >= 0 && runners[ROOM.me]) {                  // 참가자: 내 순위
+    $('myRank').innerHTML = '내 순위 <b>' + (order.indexOf(runners[ROOM.me]) + 1) + '</b> / ' + n;
+  }
   // 10명까지 표시. 11명을 넘으면 10명 → … → 목록의 마지막 1명(1등부터 모드는 꼴찌, 꼴찌부터 모드는 선두)
   let list = order.map((r, i) => ({ r, rank: i + 1 }));
   if (race.mode === 'last') list.reverse();
@@ -3436,7 +3447,23 @@ function loop(t) {
   animId = requestAnimationFrame(loop);
   const rdt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0;
   lastT = t;
-  if (state === 'countdown') {
+  if (ROOM.racing) {
+    // 참가자 모드: 모든 기기가 방장 시계 기준 같은 시각에 같은 스텝을 밟음 (탭이 잠들었다 깨면 따라잡음)
+    const T = (ROOM.now() - ROOM.startAt) / 1000;
+    if (state === 'countdown') {
+      $('count').textContent = T < -0.2 ? Math.ceil(-T - 0.2) : 'GO!';
+      if (T >= 0) { state = 'running'; setTimeout(() => { $('count').textContent = ''; }, 500); }
+    }
+    if (state === 'running' || state === 'ended') {
+      let steps = 0;
+      while (ROOM.clock < T && steps < 900) {
+        slowNow = computeSlow();
+        step(DT); ROOM.clock += DT / (slowNow ? 0.35 : 1); steps++;
+      }
+      $('slowTag').hidden = !slowNow;
+      if (state === 'ended' && endT > 2.5 && !resultShown) showResult();
+    }
+  } else if (state === 'countdown') {
     countT -= rdt;
     $('count').textContent = countT > 0.2 ? Math.ceil(countT - 0.2) : 'GO!';
     if (countT <= 0) { state = 'running'; setTimeout(() => { $('count').textContent = ''; }, 500); }
@@ -3483,14 +3510,15 @@ function showResult() {
   }
   const extra = finishers.slice(3).map(r => r.name);   // 당첨 인원이 3명보다 많으면 나머지도 표시
   $('moreWinners').textContent = extra.length ? '그 외 당첨: ' + extra.join(', ') : '';
+  ROOM.onResult(ranking);
   $('result').hidden = false;
 }
-function backToSetup() {
+function leaveRace() {
   cancelAnimationFrame(animId);
   disposeScene();
   $('race').hidden = true; $('result').hidden = true;
-  showScreen();
 }
+function backToSetup() { leaveRace(); showScreen('setup'); }
 
 /* =========================================================
  *  이벤트
@@ -3507,24 +3535,295 @@ const toggleFull = () => {
 };
 document.querySelectorAll('.fs, .fsr').forEach(b => { b.onclick = toggleFull; });
 document.addEventListener('fullscreenchange', () => {
-  document.querySelectorAll('.fs').forEach(b => { b.innerHTML = pxHTML('full') + (document.fullscreenElement ? ' 창 모드' : ' 전체화면'); });
+  document.querySelectorAll('.fs').forEach(b => { b.innerHTML = pxHTML(b.classList.contains('dk-btn') ? 'full:w' : 'full') + (document.fullscreenElement ? ' 창 모드' : ' 전체화면'); });
 });
 // 카메라: 1등 추적 → 꼴등 추적 → 전체. 결승 컷 이후에 누르면 고른 시점으로 돌아감(다시 컷하지 않음)
 const CAM_CYCLE = [['follow', 'camera', '1등'], ['last', 'turtle', '꼴등'], ['overview', 'map', '전체']];
+const CAM_ME = ['me', 'camera', '내 차'];
 $('btnCam').onclick = () => {
-  const i = (CAM_CYCLE.findIndex(c => c[0] === camMode) + 1) % CAM_CYCLE.length;
-  camMode = CAM_CYCLE[i][0];
-  $('btnCam').innerHTML = pxHTML(CAM_CYCLE[i][1]) + ' ' + CAM_CYCLE[i][2];
+  const cyc = ROOM.me >= 0 ? [CAM_ME, ...CAM_CYCLE] : CAM_CYCLE;       // 참가자는 '내 차' 시점이 기본
+  const i = (cyc.findIndex(c => c[0] === camMode) + 1) % cyc.length;
+  camMode = cyc[i][0];
+  $('btnCam').innerHTML = pxHTML(cyc[i][1]) + ' ' + cyc[i][2];
   if (finishCam) { finishCam = false; finishCamSkip = true; }
 };
 $('btnSpeed').onclick = () => {
   speedMul = speedMul === 1 ? 2 : speedMul === 2 ? 4 : 1;
   $('btnSpeed').innerHTML = pxHTML('ff') + ' ' + speedMul + 'x';
 };
-$('btnQuit').onclick = backToSetup;
-$('btnBack').onclick = backToSetup;
+$('btnQuit').onclick = () => (ROOM.role ? ROOM.backToLobby() : backToSetup());
+$('btnBack').onclick = () => (ROOM.role ? ROOM.backToLobby() : backToSetup());
 $('btnReplay').onclick = () => beginRace(race, seed);
 $('btnAgain').onclick = () => beginRace(race, (Math.random() * 0xFFFFFFFF) >>> 0);
+
+/* =========================================================
+ *  참가자 모드 (방 만들기 · QR 입장)
+ *  - 따로 서버를 두지 않고 공개 MQTT 중계 서버(웹소켓)로 방장 ↔ 참가자가 작은 메시지만 주고받음
+ *  - 경기 화면은 보내지 않음: 시드 · 명단 · 차 번호 · 시작 시각만 공유하고, 각 기기가 같은 경기를 직접 계산
+ *    (시뮬레이션은 사칙연산만 써서 기기·브라우저가 달라도 결과가 같음)
+ *  - 주제: revolt-rr/v1/<방코드>/host(방 상태, 방장만 씀) · join · leave · ping · pong/<참가자 id>
+ * ========================================================= */
+const ROOM = (() => {
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const LIBS = { mqtt: 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js', qr: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js' };
+  const TOPIC = 'revolt-rr/v1/';
+  let client = null, code = '', bi = 0, base = '', phase = 'idle', roster = [], slots = [], cur = null;
+  let myId = '', offset = 0, bestRtt = Infinity, synced = false, pending = null, raceKey = 0, wasJoined = false, joinTries = 0, joinTimer = 0, editing = false;
+  const R = { role: null, racing: false, startAt: 0, clock: 0, me: -1, now: () => Date.now() + offset };
+  const rnd = (n, abc) => Array.from({ length: n }, () => abc[(Math.random() * abc.length) | 0]).join('');
+  const loaded = {};
+  const loadScript = url => loaded[url] || (loaded[url] = new Promise((res, rej) => {
+    const el = document.createElement('script'); el.src = url; el.onload = res; el.onerror = () => { delete loaded[url]; rej(new Error('load')); };
+    document.head.append(el);
+  }));
+  const parse = buf => { try { const t = buf.toString(); return t.length > 60000 ? null : JSON.parse(t); } catch (e) { return null; } };
+  const send = (topic, obj, opts) => { if (client && client.connected) client.publish(base + topic, JSON.stringify(obj), opts || { qos: 1 }); };
+  const cleanName = v => String(v || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 10);
+
+  /* ---------- 방장 ---------- */
+  const setStatus = t => { $('lbStatus').textContent = t; };
+  function connectHost(i) {
+    return new Promise((res, rej) => {
+      const c = mqtt.connect(BROKERS[i], { clientId: 'rvh-' + rnd(10, 'abcdefghijklmnopqrstuvwxyz0123456789'), connectTimeout: 7000, reconnectPeriod: 0, keepalive: 30,
+        will: { topic: base + 'host', payload: JSON.stringify({ v: 1, phase: 'gone' }), qos: 1, retain: false } });
+      const t = setTimeout(() => { c.end(true); rej(new Error('timeout')); }, 8000);
+      c.once('connect', () => { clearTimeout(t); c.options.reconnectPeriod = 2500; res(c); });
+      c.once('error', () => { clearTimeout(t); c.end(true); rej(new Error('error')); });
+    });
+  }
+  async function create() {
+    R.role = 'host'; R.me = -1; document.body.classList.add('room');
+    roster = []; phase = 'lobby'; cur = null; client = null;
+    slots = Array.from({ length: MAX_N }, (_, i) => i);
+    for (let i = slots.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [slots[i], slots[j]] = [slots[j], slots[i]]; }   // 차(차종·색)는 무작위로 겹치지 않게
+    $('qrBox').textContent = '방을 만드는 중…'; $('lbCode').textContent = ''; $('lbUrl').textContent = '';
+    showScreen('lobby'); renderLobby(); setStatus('');
+    try { await Promise.all([loadScript(LIBS.mqtt), loadScript(LIBS.qr)]); }
+    catch (e) { $('qrBox').textContent = '필요한 파일을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; }
+    code = rnd(6, 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'); base = TOPIC + code + '/';
+    for (bi = 0; bi < BROKERS.length && !client; bi++) { try { client = await connectHost(bi); } catch (e) {} }
+    bi--;
+    if (R.role !== 'host') { if (client) client.end(true); client = null; return; }      // 연결 중에 방을 닫음
+    if (!client) { $('qrBox').textContent = '중계 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; return; }
+    const ready = () => { client.subscribe([base + 'join', base + 'leave', base + 'ping'], { qos: 1 }); publishState(); setStatus(''); renderLobby(); };
+    client.on('connect', ready);                                         // 끊겼다 다시 붙을 때
+    client.on('close', () => { if (R.role === 'host') { setStatus('중계 서버와 연결이 끊겼어요. 다시 연결하는 중…'); renderLobby(); } });
+    client.on('message', onHostMsg);
+    ready();
+    const url = location.origin + location.pathname + '?room=' + code + (bi ? '&b=' + bi : '');
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    $('qrBox').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    $('lbCode').textContent = code; $('lbUrl').textContent = url;
+    if (/^(localhost|127\.|\[::1\])/.test(location.hostname)) setStatus('지금 주소(localhost)는 이 컴퓨터에서만 열려요. 폰으로 들어오려면 공개 주소나 같은 와이파이의 IP 주소로 열어 주세요.');
+  }
+  function publishState() {
+    send('host', { v: 1, phase, ts: Date.now(), roster, race: phase === 'racing' ? cur : null }, { qos: 1, retain: true });
+  }
+  function uniqueName(name, id) {
+    let n = name, k = 2;
+    while (roster.some(p => p.id !== id && p.name === n)) n = name.slice(0, 8) + k++;
+    return n;
+  }
+  function onHostMsg(topic, buf) {
+    const m = parse(buf); if (!m || typeof m.id !== 'string' || !/^[a-z0-9]{8,24}$/.test(m.id)) return;
+    const kind = topic.slice(base.length);
+    if (kind === 'ping') { send('pong/' + m.id, { t: m.t, ts: Date.now() }, { qos: 0 }); return; }
+    const at = roster.findIndex(p => p.id === m.id);
+    if (kind === 'join') {
+      const name = cleanName(m.name); if (!name) return;
+      if (at >= 0) roster[at].name = uniqueName(name, m.id);
+      else if (roster.length < MAX_N && slots.length) roster.push({ id: m.id, name: uniqueName(name, m.id), k: slots.pop() });
+    } else if (kind === 'leave' && at >= 0 && phase === 'lobby') { slots.push(roster[at].k); roster.splice(at, 1); }
+    else return;
+    publishState(); renderLobby();
+  }
+  function renderLobby() {
+    const n = roster.length, ul = $('lbList');
+    $('lbCount').textContent = n;
+    ul.innerHTML = '';
+    if (!n) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'QR 코드를 찍고 닉네임을 정하면 여기에 나타나요.'; ul.append(li); }
+    for (const p of roster) {
+      const sp = CAR.spec(p.k), li = document.createElement('li'), dot = document.createElement('i'), sm = document.createElement('small');
+      dot.style.background = sp.color; sm.textContent = sp.type;
+      li.append(dot, document.createTextNode(p.name), sm);
+      li.title = '눌러서 내보내기';
+      li.onclick = () => { if (confirm(p.name + ' 님을 내보낼까요?')) kick(p.id); };
+      ul.append(li);
+    }
+    const ok = n >= 2 && client && client.connected;
+    $('lbStart').disabled = !ok;
+    $('lbStart').textContent = n >= 2 ? '레이스 시작 (' + n + '명)' : '참가자를 기다리는 중… (2명부터 시작)';
+  }
+  function kick(id) {
+    const at = roster.findIndex(p => p.id === id); if (at < 0) return;
+    slots.push(roster[at].k); roster.splice(at, 1); publishState(); renderLobby();
+  }
+  function start() {
+    if (roster.length < 2) return;
+    cur = { ids: roster.map(p => p.id), names: roster.map(p => p.name), cars: roster.map(p => p.k), winN: Math.min(3, roster.length - 1),
+            map: $('lbMap').value, len: $('lbLen').value, mode: $('lbMode').value, items: clamp(parseInt($('lbItems').value) || 0, 0, 60),
+            seed: (Math.random() * 0xFFFFFFFF) >>> 0, startAt: Date.now() + 4500 };
+    phase = 'racing'; publishState(); startRace(cur);
+  }
+  function backToLobby() {
+    if (R.role !== 'host') return;
+    R.racing = false; leaveRace();
+    phase = 'lobby'; cur = null; publishState();
+    showScreen('lobby'); renderLobby();
+  }
+  function close() {
+    if (client) {
+      send('host', { v: 1, phase: 'closed' }, { qos: 1, retain: false });
+      client.publish(base + 'host', '', { qos: 1, retain: true });        // 서버에 남겨 둔 방 상태 지움
+      const c = client; client = null; setTimeout(() => c.end(), 300);
+    }
+    R.role = null; R.racing = false; phase = 'idle'; roster = [];
+    document.body.classList.remove('room');
+    showScreen('home');
+  }
+
+  /* ---------- 공통: 경기 시작 ---------- */
+  function startRace(rc) {
+    R.racing = true; R.startAt = rc.startAt; R.clock = 0;
+    R.me = R.role === 'player' ? rc.ids.indexOf(myId) : -1;
+    beginRace({ names: rc.names, cars: rc.cars, winN: rc.winN, mode: rc.mode, items: rc.items, map: rc.map, len: rc.len }, rc.seed);
+    $('myRank').hidden = R.me < 0;
+    if (R.me >= 0) {                                                     // 참가자: 내 차 뒤에서 시작
+      const me = runners[R.me];
+      camMode = 'me'; $('btnCam').innerHTML = pxHTML('camera') + ' 내 차';
+      me.label.classList.add('me');
+      frameAt(me.d - 8, TF); camPos.copy(TF.p).addScaledVector(TF.s, me.lat); camPos.y += 4;
+      frameAt(me.d + 7, TF); camLook.copy(TF.p).addScaledVector(TF.s, me.lat);
+    }
+    if (R.role === 'host') $('btnQuit').innerHTML = pxHTML('close') + ' 대기실';
+  }
+  // 결과 창: 일반 모드는 그대로, 방장은 '대기실로'만, 참가자는 내 순위 안내
+  function onResult(ranking) {
+    const btns = document.querySelector('#result .btns'), note = $('roomNote');
+    btns.hidden = R.role === 'player';
+    $('btnReplay').hidden = $('btnAgain').hidden = R.role === 'host';
+    $('btnBack').textContent = R.role === 'host' ? '대기실로' : '홈으로';
+    btns.style.gridTemplateColumns = R.role === 'host' ? '1fr' : '';
+    note.textContent = '';
+    if (R.role === 'player') {
+      const at = R.me >= 0 ? ranking.indexOf(runners[R.me]) : -1;
+      note.textContent = (at >= 0 ? (race.mode === 'last' ? '나는 뒤에서 ' + (at + 1) + '번째' : '내 순위 ' + (at + 1) + '위 / ' + runners.length + '명') + ' · ' : '')
+        + '방장이 다음 경기를 준비하고 있어요';
+    }
+  }
+
+  /* ---------- 참가자 ---------- */
+  const iconCache = {};
+  function carIconURL(k) {                                               // 내 차 그림 (한 번 그려서 PNG로)
+    if (iconCache[k] !== undefined) return iconCache[k];
+    try {
+      const sp = CAR.spec(k), W = 420, H = 280;
+      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      r.setPixelRatio(1); r.setSize(W, H, false);
+      const sc = new THREE.Scene(), g = new THREE.Group(), m = carMesh(sp.ti, sp.color);
+      if (m.material.map) { m.material.map.colorSpace = THREE.SRGBColorSpace; m.material.map.needsUpdate = true; }
+      sc.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, Math.PI));
+      const sun = new THREE.DirectionalLight(0xffffff, 0.55 * Math.PI); sun.position.set(3, 5, 4); sc.add(sun);
+      g.add(m); sc.add(g);
+      const sph = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
+      const cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 60);
+      cam.position.copy(sph.center).addScaledVector(new THREE.Vector3(0.6, 0.42, 1).normalize(), sph.radius / Math.sin(THREE.MathUtils.degToRad(14)) * 0.74);
+      cam.lookAt(sph.center);
+      r.render(sc, cam);
+      const url = r.domElement.toDataURL('image/png');
+      r.dispose(); r.forceContextLoss();
+      return (iconCache[k] = url);
+    } catch (e) { return (iconCache[k] = ''); }
+  }
+  const joinMsg = t => { $('joinMsg').textContent = t; };
+  function showJoin(msg) { showScreen('join'); joinMsg(msg || ''); $('joinBtn').disabled = !synced; }
+  function showWait(mine, st, msg) {
+    showScreen('wait');
+    $('myNick').textContent = mine.name;
+    $('myCarName').textContent = CAR.spec(mine.k).type;
+    const url = carIconURL(mine.k); if ($('myCarImg').dataset.k !== String(mine.k)) { $('myCarImg').src = url; $('myCarImg').dataset.k = mine.k; }
+    $('waitInfo').textContent = '참가자 ' + st.roster.length + '명 · 방장이 시작하면 내 차 시점으로 경기가 시작돼요';
+    $('waitMsg').textContent = msg || '';
+  }
+  function applyState(st) {
+    const mine = st.roster.find(p => p.id === myId);
+    if (mine) { wasJoined = true; clearTimeout(joinTimer); joinTries = 0; }
+    if (st.phase === 'racing' && st.race) {
+      if (st.race.ids.includes(myId)) {
+        if (raceKey !== st.race.startAt) { raceKey = st.race.startAt; startRace(st.race); }
+      } else if (mine) showWait(mine, st, '지금은 경기가 진행 중이에요. 다음 경기부터 함께 달려요.');
+      else showJoin('지금은 경기가 진행 중이에요. 닉네임을 정해 두면 다음 경기부터 달려요.');
+      return;
+    }
+    if (R.racing || !$('race').hidden) { R.racing = false; leaveRace(); }
+    raceKey = 0;
+    if (mine) { if (!editing) showWait(mine, st); }                    // 닉네임을 고치는 중이면 화면을 바꾸지 않음
+    else showJoin(wasJoined ? '방에서 나왔어요. 다시 들어가려면 닉네임을 입력해 주세요.' : '');
+    if (!mine) wasJoined = false;
+  }
+  function onPlayerMsg(topic, buf) {
+    const kind = topic.slice(base.length);
+    if (kind === 'pong/' + myId) {                                       // 방장 시계와 맞추기 (왕복 시간이 가장 짧은 표본 사용)
+      const m = parse(buf), now = Date.now(); if (!m || typeof m.ts !== 'number') return;
+      const rtt = now - m.t;
+      if (rtt >= 0 && rtt < bestRtt) { bestRtt = rtt; offset = m.ts + rtt / 2 - now; }
+      if (!synced) { synced = true; $('joinBtn').disabled = false; joinMsg(''); if (pending) { const p = pending; pending = null; applyState(p); } }
+      return;
+    }
+    if (kind !== 'host') return;
+    const st = buf.length ? parse(buf) : { phase: 'closed' };
+    if (!st) return;
+    if (st.phase === 'gone') { const t = '방장과 연결이 끊겼어요. 잠시 기다려 주세요.'; joinMsg(t); $('waitMsg').textContent = t; return; }
+    if (st.phase === 'closed') {
+      if (R.racing || !$('race').hidden) { R.racing = false; leaveRace(); }
+      synced = false; showJoin('방이 닫혔어요. 새 QR 코드를 찍어 주세요.'); $('joinBtn').disabled = true; return;
+    }
+    if (!Array.isArray(st.roster)) return;
+    if (!synced) { pending = st; ping(); return; }
+    applyState(st);
+  }
+  function ping() { send('ping', { id: myId, t: Date.now() }, { qos: 0 }); }
+  function submitJoin(ev) {
+    if (ev) ev.preventDefault();
+    const name = cleanName($('nick').value);
+    if (!name) { joinMsg('닉네임을 입력해 주세요.'); return; }
+    try { localStorage.setItem('rv-nick', name); } catch (e) {}
+    joinTries = 1; editing = false; joinMsg('입장하는 중…');
+    const go = () => {
+      send('join', { id: myId, name });
+      clearTimeout(joinTimer);
+      joinTimer = setTimeout(() => { if (joinTries && joinTries < 5) { joinTries++; go(); } else if (joinTries) { joinTries = 0; joinMsg('입장하지 못했어요. 다시 눌러 주세요.'); } }, 2500);
+    };
+    go();
+  }
+  async function bootPlayer(c, b) {
+    R.role = 'player'; code = c; bi = b; base = TOPIC + code + '/';
+    document.body.classList.add('player', 'room');
+    try { myId = sessionStorage.getItem('rv-id-' + code) || ''; } catch (e) {}
+    if (!/^[a-z0-9]{12}$/.test(myId)) { myId = rnd(12, 'abcdefghijklmnopqrstuvwxyz0123456789'); try { sessionStorage.setItem('rv-id-' + code, myId); } catch (e) {} }
+    try { $('nick').value = localStorage.getItem('rv-nick') || ''; } catch (e) {}
+    $('joinForm').onsubmit = submitJoin;
+    $('reNick').onclick = () => { editing = true; showJoin(''); $('nick').focus(); };
+    showJoin('방에 연결하는 중…'); $('joinBtn').disabled = true;
+    try { await loadScript(LIBS.mqtt); } catch (e) { joinMsg('필요한 파일을 불러오지 못했어요. 새로고침해 주세요.'); return; }
+    client = mqtt.connect(BROKERS[bi], { clientId: 'rvp-' + myId + rnd(4, 'abcdefghijklmnopqrstuvwxyz'), connectTimeout: 8000, reconnectPeriod: 2500, keepalive: 30 });
+    client.on('connect', () => {
+      client.subscribe([base + 'host', base + 'pong/' + myId], { qos: 1 }, () => { ping(); setTimeout(ping, 400); setTimeout(ping, 900); });
+      if (!synced) joinMsg('방장을 찾는 중…');
+      setTimeout(() => { if (!synced && R.role === 'player') joinMsg('방을 찾지 못했어요. 방장 화면의 QR 코드를 다시 찍어 주세요.'); }, 6000);
+    });
+    client.on('close', () => { if (!R.racing) { joinMsg('연결이 끊겼어요. 다시 연결하는 중…'); } });
+    client.on('message', onPlayerMsg);
+  }
+  function boot() {
+    const q = new URLSearchParams(location.search), c = (q.get('room') || '').toUpperCase();
+    if (/^[A-Z0-9]{4,10}$/.test(c)) bootPlayer(c, clamp(parseInt(q.get('b')) || 0, 0, BROKERS.length - 1));
+    else showScreen('home');
+  }
+  $('lbStart').onclick = start;
+  $('lbClose').onclick = close;
+  return Object.assign(R, { create, boot, backToLobby, onResult, close });
+})();
 
 /* =========================================================
  *  설정 화면 · 아이템 소개
@@ -3547,15 +3846,18 @@ $('btnAgain').onclick = () => beginRace(race, (Math.random() * 0xFFFFFFFF) >>> 0
   $('itemGuide').addEventListener('click', e => { if (e.target === $('itemGuide')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
-// 화면은 리볼트 설정 하나뿐 (경기 · 결과는 그 위에 겹쳐 뜸)
-function showScreen() {
-  $('setup').hidden = false;
-  $('names').value = cfg.names; updateCount();
+// 화면: 홈 · 일반 모드 설정 · 대기실(방장) · 입장/대기(참가자). 경기 · 결과는 그 위에 겹쳐 뜸
+function showScreen(id = 'setup') {
+  for (const s of SCREENS) $(s).hidden = s !== id;
+  if (id === 'setup') { $('names').value = cfg.names; updateCount(); }
 }
+$('goNormal').onclick = () => showScreen('setup');
+$('setupHome').onclick = () => showScreen('home');
+$('goRoom').onclick = () => ROOM.create();
 // 명단은 입력 즉시 저장
 $('names').addEventListener('input', () => { cfg.names = $('names').value; saveCfg(); });
 
-showScreen();
+ROOM.boot();          // 주소에 ?room= 이 있으면 참가자로 입장, 아니면 홈 화면
 
 // 나무·바위 복셀 모델은 처음 만들 때 1초 가까이 걸리므로, 페이지가 뜬 뒤 미리 만들어 둔다
 setTimeout(() => { try { sceneryTemplates(); } catch (e) {} }, 300);

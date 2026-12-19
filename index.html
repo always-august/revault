@@ -50,33 +50,52 @@
   .mode b { font-size:1.6em; font-weight:800; letter-spacing:-.02em; }
   .mode span { color:#b4b8bf; font-size:.92em; line-height:1.5; }
   #home .fs2 { position:absolute; top:1.2em; right:1.4em; }
-  /* 대기실 (방장) */
-  #lobby { display:grid; grid-template-columns:22em 1fr; grid-template-rows:auto minmax(0,1fr); gap:1.1em 1.4em; padding:1.5em 2.4em 2.4em; }
-  .lb-head { grid-column:1 / -1; display:flex; align-items:center; gap:1em; }
-  .lb-head img { height:3.2em; }
-  .lb-head b { font-size:1.25em; }
-  .lb-head .tools { margin-left:auto; display:flex; gap:.5em; }
-  .lb-qr { display:flex; flex-direction:column; align-items:center; gap:.8em; min-height:0; }
-  #qrBox { width:100%; aspect-ratio:1; background:#fff; border-radius:.8em; padding:.9em; display:flex; align-items:center; justify-content:center; color:#555; font-size:.9em; }
+  /* ── 설정 모달: 홈 위에 뜨는 좁은 창, 2단계 (참가자 → 방 설정) ── */
+  .modal { display:flex; align-items:center; justify-content:center; background:rgba(8,9,11,.62); backdrop-filter:blur(3px); }
+  .modal-card { width:min(34em, 92%); max-height:92%; display:flex; flex-direction:column; gap:1em; padding:1.3em 1.5em 1.4em; color:#f1f2f4;
+                background:#1d1f22; border:1px solid rgba(255,255,255,.12); border-radius:1.1em; box-shadow:0 1.2em 3.5em rgba(0,0,0,.55); }
+  #lobby .modal-card { width:min(44em, 94%); }
+  .modal-head { display:flex; align-items:center; gap:.9em; }
+  .modal-head b { font-size:1.2em; font-weight:800; }
+  .modal-head .dk-btn { margin-left:auto; }
+  .steps { list-style:none; display:flex; gap:.4em; margin:0; padding:0; font-size:.76em; font-weight:700; color:#8d929b; }
+  .steps li { padding:.25em .75em; border-radius:2em; background:rgba(255,255,255,.06); }
+  .steps li.on { background:var(--accent); color:#fff; }
+  .step { display:flex; flex-direction:column; gap:.8em; min-height:0; }
+  .modal-foot { display:flex; align-items:center; gap:.7em; }
+  .modal-foot .grow { flex:1; min-width:0; font-size:.82em; color:#ff8fa3; font-weight:700; }
+  .modal-foot .cta { font-size:1.05em; padding:.65em 1.5em; }
+  .modal label { color:#dfe1e5; }
+  .modal textarea, .modal input, .modal select { background-color:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); color:#fff; }
+  .modal select option { color:#1d2433; }
+  .modal ::placeholder { color:rgba(255,255,255,.35); }
+  .modal .hint { color:#9da1a9; margin:0; }
+  .modal .field { margin-bottom:0; }
+  .modal .guide-btn { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); color:#e9eaec; }
+  .modal .guide-btn:hover, .modal .guide-btn:focus-visible { background:rgba(255,90,54,.14); border-color:var(--accent); }
+  #names { height:15em; resize:none; line-height:1.5; }
+  .names-tools { display:flex; align-items:center; gap:.5em; }
+  .names-tools .hint { margin-left:auto; text-align:right; }
+  /* 대기실 (방장) 1단계: QR + 참가자 목록 */
+  .lb-join { display:grid; grid-template-columns:13.5em 1fr; gap:1.2em; min-height:0; }
+  .lb-qr { display:flex; flex-direction:column; align-items:center; gap:.5em; }
+  #qrBox { width:100%; aspect-ratio:1; background:#fff; border-radius:.7em; padding:.7em; display:flex; align-items:center; justify-content:center; text-align:center; color:#555; font-size:.82em; }
   #qrBox img, #qrBox svg { width:100%; height:100%; image-rendering:pixelated; }
-  .lb-code { font-size:2em; font-weight:900; letter-spacing:.18em; font-variant-numeric:tabular-nums; }
-  .lb-url { font-size:.72em; color:#9da1a9; word-break:break-all; text-align:center; user-select:all; }
-  #lbStatus { font-size:.82em; color:#ffd43b; min-height:1.3em; text-align:center; }
-  .lb-right { display:flex; flex-direction:column; gap:1em; min-height:0; }
-  .lb-roster { flex:1; min-height:0; display:flex; flex-direction:column; }
-  .lb-roster .head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:.7em; }
-  .lb-roster .head b { font-size:1.1em; } .lb-roster .head b span { color:var(--accent); }
-  .lb-roster .head small { color:#9da1a9; font-size:.78em; }
-  #lbList { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; align-content:flex-start; gap:.45em; overflow:auto; min-height:0; flex:1; }
-  #lbList li { display:flex; align-items:center; gap:.45em; padding:.35em .7em .35em .45em; border-radius:2em; background:rgba(255,255,255,.09); font-size:.88em; font-weight:700; cursor:pointer; }
+  .lb-code { font-size:1.6em; font-weight:900; letter-spacing:.18em; font-variant-numeric:tabular-nums; }
+  .lb-url { font-size:.66em; color:#9da1a9; word-break:break-all; text-align:center; user-select:all; }
+  #lbStatus { font-size:.78em; color:#ffd43b; }
+  #lbStatus:empty { display:none; }
+  .lb-roster { display:flex; flex-direction:column; min-height:0; }
+  .lb-roster .head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:.6em; }
+  .lb-roster .head b { font-size:1.05em; } .lb-roster .head b span, #lbCount2 { color:var(--accent); }
+  .lb-roster .head small { color:#9da1a9; font-size:.74em; }
+  #lbList { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; align-content:flex-start; gap:.4em; overflow:auto; height:15.5em; }
+  #lbList li { display:flex; align-items:center; gap:.45em; padding:.3em .7em .3em .45em; border-radius:2em; background:rgba(255,255,255,.09); font-size:.84em; font-weight:700; cursor:pointer; }
   #lbList li:hover { background:rgba(224,49,49,.35); }
   #lbList li i { width:1.05em; height:1.05em; border-radius:50%; border:2px solid rgba(255,255,255,.75); flex:none; }
   #lbList li small { color:#aeb2ba; font-weight:500; }
   #lbList .none { color:#9da1a9; font-weight:500; background:none; cursor:default; padding:0; }
-  .lb-opts { display:grid; grid-template-columns:1fr 1.4fr .9fr .7fr; gap:.7em; }
-  .lb-opts label { color:#b4b8bf; font-size:.78em; margin-bottom:.35em; }
-  .lb-opts select, .lb-opts input { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); color:#fff; }
-  .lb-opts select option { color:#1d2433; }
+  .lb-sum { margin:0; font-size:.9em; color:#c9ccd2; }
   /* 참가자 (폰) */
   body.player #app { width:100vw; height:100vh; height:100dvh; font-size:clamp(13px, 4.1vmin, 22px); }
   #join, #wait { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.2em; padding:1.6em; text-align:center; }
@@ -102,20 +121,6 @@
   #roomNote { margin:.6em 0 0; font-size:.9em; font-weight:700; color:var(--ink); }
   #roomNote:empty { display:none; }
 
-  /* ── 설정 화면 (2단) ── */
-  #setup { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto minmax(0,1fr); gap:1.3em 1.6em; padding:1.8em 3em 2.2em; }
-  /* 일반 모드 설정도 홈과 같은 어두운 체커보드 테마 */
-  #setup.dark .card { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.1); box-shadow:none; backdrop-filter:blur(6px); }
-  #setup.dark label { color:#dfe1e5; }
-  #setup.dark textarea, #setup.dark input, #setup.dark select { background-color:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); color:#fff; }
-  #setup.dark select option { color:#1d2433; }
-  #setup.dark ::placeholder { color:rgba(255,255,255,.35); }
-  #setup.dark .hint { color:#9da1a9; }
-  #setup.dark #msg { color:#ff8fa3; }
-  #setup.dark .guide-btn { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); color:#e9eaec; }
-  #setup.dark .guide-btn:hover, #setup.dark .guide-btn:focus-visible { background:rgba(255,90,54,.14); border-color:var(--accent); }
-  #setup.dark .brand-logo { background:none; box-shadow:none; padding:0; }
-  #setup.dark .brand-logo img { height:2.1em; }
   .col { display:flex; flex-direction:column; min-height:0; gap:1em; }
   .brand { grid-column:1 / -1; display:flex; align-items:center; gap:1.1em; }
   .brand .fs { margin-left:auto; align-self:flex-start; }
@@ -156,10 +161,6 @@
   #itemGuideList b { font-weight:800; }
   #itemGuideList span { color:var(--muted); }
   .field.last { margin-bottom:0; }
-  #msg { color:#d6336c; font-weight:700; margin-left:.5em; }
-  #go { padding:.85em; border:0; border-radius:.8em; background:var(--accent); color:#fff; font-size:1.3em; font-weight:800;
-        box-shadow:0 .4em 1.2em rgba(255,90,54,.35); }
-  #go:hover { filter:brightness(1.05); }
   .fs { border:1px solid var(--line); background:#fff; border-radius:.6em; padding:.4em .7em; font-size:.8em; color:var(--muted); white-space:nowrap; }
 
   /* ── 경기 화면 ── */
@@ -227,7 +228,7 @@
   .lbl .pxi { height:1.15em; margin-right:.15em; }
   .toast .pxi { margin-right:.1em; }
   /* 어두운 바탕(경기 버튼·알림·순위판) 위 아이콘: 얇은 흰 테두리로 또렷하게 */
-  #ctrls .pxi, .toast .pxi, #hud .pxi, #setup.dark .guide-btn .pxi { filter:drop-shadow(1px 0 0 rgba(255,255,255,.85)) drop-shadow(-1px 0 0 rgba(255,255,255,.85))
+  #ctrls .pxi, .toast .pxi, #hud .pxi, .modal .guide-btn .pxi { filter:drop-shadow(1px 0 0 rgba(255,255,255,.85)) drop-shadow(-1px 0 0 rgba(255,255,255,.85))
                                                 drop-shadow(0 1px 0 rgba(255,255,255,.85)) drop-shadow(0 -1px 0 rgba(255,255,255,.85)); }
 </style>
 </head>
@@ -251,33 +252,45 @@
   </div>
 </div>
 
-<div id="lobby" class="screen dark" hidden>
-  <div class="lb-head">
-    <img src="assets/revolt-logo.png" alt="">
-    <b>참가자 모드 · 대기실</b>
-    <div class="tools">
+<div id="lobby" class="screen modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <b>참가자 모드</b>
+      <ol class="steps"><li data-s="1">1 참가자</li><li data-s="2">2 방 설정</li></ol>
       <button class="dk-btn" type="button" id="lbClose">← 홈으로</button>
-      <button class="fs dk-btn" type="button">전체화면</button>
     </div>
-  </div>
-  <div class="dk-card lb-qr">
-    <div id="qrBox">방을 만드는 중…</div>
-    <div class="lb-code" id="lbCode"></div>
-    <div class="lb-url" id="lbUrl"></div>
-    <div id="lbStatus"></div>
-  </div>
-  <div class="lb-right">
-    <div class="dk-card lb-roster">
-      <div class="head"><b>참가자 <span id="lbCount">0</span>명</b><small>닉네임을 누르면 내보내요</small></div>
-      <ul id="lbList"></ul>
+    <div class="step" data-step="1">
+      <div class="lb-join">
+        <div class="lb-qr">
+          <div id="qrBox">방을 만드는 중…</div>
+          <div class="lb-code" id="lbCode"></div>
+          <div class="lb-url" id="lbUrl"></div>
+        </div>
+        <div class="lb-roster">
+          <div class="head"><b>참가자 <span id="lbCount">0</span>명</b><small>닉네임을 누르면 내보내요</small></div>
+          <ul id="lbList"></ul>
+        </div>
+      </div>
+      <div id="lbStatus"></div>
     </div>
-    <div class="lb-opts">
-      <div class="field"><label for="lbMap">맵</label><select id="lbMap"><option value="trail">흙길</option><option value="track">트랙 러닝</option><option value="city">도시</option></select></div>
-      <div class="field"><label for="lbLen">거리</label><select id="lbLen"><option value="short">단거리</option><option value="normal">보통</option><option value="long">장거리</option></select></div>
-      <div class="field"><label for="lbMode">순위 방식</label><select id="lbMode"><option value="first">1등부터</option><option value="last">꼴찌부터</option></select></div>
-      <div class="field"><label for="lbItems">아이템</label><input id="lbItems" type="number" min="0" max="60" value="14"></div>
+    <div class="step" data-step="2" hidden>
+      <p class="lb-sum">참가자 <b id="lbCount2">0</b>명이 들어와 있어요. 설정하는 동안에도 계속 입장할 수 있어요.</p>
+      <div class="row">
+        <div class="field"><label for="lbMap">맵</label><select id="lbMap"><option value="trail">흙길</option><option value="track">트랙 러닝</option><option value="city">도시</option></select></div>
+        <div class="field"><label for="lbLen">거리</label><select id="lbLen"><option value="short">단거리</option><option value="normal">보통</option><option value="long">장거리</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="lbMode">순위 방식</label><select id="lbMode"><option value="first">1등부터</option><option value="last">꼴찌부터</option></select></div>
+        <div class="field"><label for="lbItems">아이템 개수</label><input id="lbItems" type="number" min="0" max="60" value="14"></div>
+      </div>
+      <button type="button" class="guide-btn" data-guide>아이템 소개</button>
     </div>
-    <button id="lbStart" class="cta" disabled>참가자를 기다리는 중…</button>
+    <div class="modal-foot">
+      <button class="dk-btn" type="button" data-prev hidden>← 이전</button>
+      <span class="grow"></span>
+      <button class="cta" type="button" data-next>다음</button>
+      <button id="lbStart" class="cta" disabled hidden>레이스 시작</button>
+    </div>
   </div>
 </div>
 
@@ -304,64 +317,43 @@
   <button class="dk-btn" type="button" id="reNick">닉네임 바꾸기</button>
 </div>
 
-<div id="setup" class="screen dark" hidden>
-  <div class="brand">
-    <h1 class="brand-logo"><img src="assets/revolt-logo.png" alt="REVOLT RANDOM RACE"></h1>
-    <div class="tools">
+<div id="setup" class="screen modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <b>일반 모드</b>
+      <ol class="steps"><li data-s="1">1 참가자</li><li data-s="2">2 방 설정</li></ol>
       <button class="dk-btn" type="button" id="setupHome">← 홈으로</button>
-      <button class="fs dk-btn" type="button">전체화면</button>
     </div>
-  </div>
-  <div class="col">
-    <div class="card names-card">
-      <label for="names">참가자 <span class="cnt" id="nameCount">0명</span></label>
-      <textarea id="names" placeholder="사람1&#10;사람2&#10;사람3&#10;사람4&#10;사람5&#10;사람6&#10;사람7&#10;사람8&#10;사람9&#10;사람10"></textarea>
-      <p class="hint">ENTER로 참가자를 구분해요. (최대 200명) <span id="msg"></span></p>
+    <div class="step" data-step="1">
+      <div class="field">
+        <label for="names">참가자 <span class="cnt" id="nameCount">0명</span></label>
+        <textarea id="names" placeholder="사람1&#10;사람2&#10;사람3&#10;사람4&#10;사람5&#10;사람6&#10;사람7&#10;사람8&#10;사람9&#10;사람10"></textarea>
+      </div>
+      <div class="names-tools">
+        <button class="dk-btn" type="button" id="csvBtn">CSV 불러오기</button>
+        <button class="dk-btn" type="button" id="namesClear">비우기</button>
+        <input type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain" hidden>
+        <p class="hint">한 줄에 한 명 (최대 200명)</p>
+      </div>
     </div>
-  </div>
-  <div class="col">
-    <div class="card">
-      <div class="row row3">
-        <div class="field">
-          <label for="map">맵</label>
-          <select id="map">
-            <option value="trail">흙길</option>
-            <option value="track">트랙 러닝</option>
-            <option value="city">도시</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="len">거리</label>
-          <select id="len">
-            <option value="short">단거리</option>
-            <option value="normal">보통</option>
-            <option value="long">장거리</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="mode">순위 방식</label>
-          <select id="mode">
-            <option value="first">1등부터</option>
-            <option value="last">꼴찌부터</option>
-          </select>
-        </div>
+    <div class="step" data-step="2" hidden>
+      <div class="row">
+        <div class="field"><label for="map">맵</label><select id="map"><option value="trail">흙길</option><option value="track">트랙 러닝</option><option value="city">도시</option></select></div>
+        <div class="field"><label for="len">거리</label><select id="len"><option value="short">단거리</option><option value="normal">보통</option><option value="long">장거리</option></select></div>
       </div>
       <div class="row">
-        <div class="field">
-          <label for="items">아이템 개수</label>
-          <input id="items" type="number" min="0" max="60" value="14">
-        </div>
-        <div class="field">
-          <label for="seed">시드 (선택)</label>
-          <input id="seed" type="text" placeholder="비우면 무작위">
-        </div>
+        <div class="field"><label for="mode">순위 방식</label><select id="mode"><option value="first">1등부터</option><option value="last">꼴찌부터</option></select></div>
+        <div class="field"><label for="items">아이템 개수</label><input id="items" type="number" min="0" max="60" value="14"></div>
       </div>
-      <div class="field last">
-        <label>아이템</label>
-        <button type="button" id="itemGuideBtn" class="guide-btn"><span id="itemGuideIcons"></span>아이템 소개</button>
-      </div>
+      <div class="field"><label for="seed">시드 (선택)</label><input id="seed" type="text" placeholder="비우면 무작위"></div>
+      <button type="button" id="itemGuideBtn" class="guide-btn" data-guide><span id="itemGuideIcons"></span>아이템 소개</button>
     </div>
-    <button id="go">레이스 시작</button>
+    <div class="modal-foot">
+      <button class="dk-btn" type="button" data-prev hidden>← 이전</button>
+      <span class="grow" id="msg"></span>
+      <button class="cta" type="button" data-next>다음</button>
+      <button id="go" class="cta" hidden>레이스 시작</button>
+    </div>
   </div>
 </div>
 

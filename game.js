@@ -3597,7 +3597,7 @@ const ROOM = (() => {
     slots = Array.from({ length: MAX_N }, (_, i) => i);
     for (let i = slots.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [slots[i], slots[j]] = [slots[j], slots[i]]; }   // 차(차종·색)는 무작위로 겹치지 않게
     $('qrBox').textContent = '방을 만드는 중…'; $('lbCode').textContent = ''; $('lbUrl').textContent = '';
-    showScreen('lobby'); renderLobby(); setStatus('');
+    showScreen('lobby'); setStep('lobby', 1); renderLobby(); setStatus('');
     try { await Promise.all([loadScript(LIBS.mqtt), loadScript(LIBS.qr)]); }
     catch (e) { $('qrBox').textContent = '필요한 파일을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; }
     code = rnd(6, 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'); base = TOPIC + code + '/';
@@ -3639,7 +3639,7 @@ const ROOM = (() => {
   }
   function renderLobby() {
     const n = roster.length, ul = $('lbList');
-    $('lbCount').textContent = n;
+    $('lbCount').textContent = n; $('lbCount2').textContent = n;
     ul.innerHTML = '';
     if (!n) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'QR 코드를 찍고 닉네임을 정하면 여기에 나타나요.'; ul.append(li); }
     for (const p of roster) {
@@ -3652,7 +3652,7 @@ const ROOM = (() => {
     }
     const ok = n >= 2 && client && client.connected;
     $('lbStart').disabled = !ok;
-    $('lbStart').textContent = n >= 2 ? '레이스 시작 (' + n + '명)' : '참가자를 기다리는 중… (2명부터 시작)';
+    $('lbStart').textContent = n >= 2 ? '레이스 시작 (' + n + '명)' : '2명부터 시작할 수 있어요';
   }
   function kick(id) {
     const at = roster.findIndex(p => p.id === id); if (at < 0) return;
@@ -3841,21 +3841,85 @@ const ROOM = (() => {
     li.append(ic, b, sp); list.append(li);
   }
   const close = () => { $('itemGuide').hidden = true; };
-  $('itemGuideBtn').onclick = () => { $('itemGuide').hidden = false; };
+  document.querySelectorAll('[data-guide]').forEach(b => { b.onclick = () => { $('itemGuide').hidden = false; }; });
   $('itemGuideClose').onclick = close;
   $('itemGuide').addEventListener('click', e => { if (e.target === $('itemGuide')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 })();
 // 화면: 홈 · 일반 모드 설정 · 대기실(방장) · 입장/대기(참가자). 경기 · 결과는 그 위에 겹쳐 뜸
 function showScreen(id = 'setup') {
-  for (const s of SCREENS) $(s).hidden = s !== id;
+  // 설정(일반 모드)·대기실(참가자 모드)은 홈 위에 뜨는 모달 → 그때는 홈도 같이 보임
+  for (const s of SCREENS) $(s).hidden = !(s === id || (s === 'home' && (id === 'setup' || id === 'lobby')));
   if (id === 'setup') { $('names').value = cfg.names; updateCount(); }
 }
-$('goNormal').onclick = () => showScreen('setup');
+// 모달 단계: 1 참가자 → 2 방 설정
+function setStep(scr, n) {
+  const el = $(scr);
+  el.dataset.step = n;
+  el.querySelectorAll('.step').forEach(x => { x.hidden = +x.dataset.step !== n; });
+  el.querySelectorAll('.steps li').forEach(x => x.classList.toggle('on', +x.dataset.s === n));
+  el.querySelector('[data-prev]').hidden = n === 1;
+  el.querySelector('[data-next]').hidden = n === 2;
+  el.querySelector(scr === 'setup' ? '#go' : '#lbStart').hidden = n === 1;
+  if (scr === 'setup') $('msg').textContent = '';
+}
+for (const scr of ['setup', 'lobby']) {
+  $(scr).querySelector('[data-prev]').onclick = () => setStep(scr, 1);
+  $(scr).querySelector('[data-next]').onclick = () => {
+    if (scr === 'setup') {                                   // 일반 모드: 명단 확인 후 다음 단계
+      const n = parseNames($('names').value).length;
+      if (n < 2) { $('msg').textContent = '참가자를 2명 이상 입력하세요.'; return; }
+      if (n > MAX_N) { $('msg').textContent = '최대 ' + MAX_N + '명까지 가능합니다.'; return; }
+    }
+    setStep(scr, 2);
+  };
+}
+$('goNormal').onclick = () => { showScreen('setup'); setStep('setup', 1); };
 $('setupHome').onclick = () => showScreen('home');
 $('goRoom').onclick = () => ROOM.create();
+
+/* ---------- 명단 CSV 불러오기 (일반 모드) ----------
+ * 이름 열: 첫 줄에 이름·성명·닉네임·name 같은 머리글이 있으면 그 열, 없으면 첫 번째 열.
+ * 엑셀에서 저장한 한글 CSV(EUC-KR)도 읽음. 기존 명단이 있으면 뒤에 덧붙임. */
+function namesFromCSV(text) {
+  const rows = text.replace(/^﻿/, '').split(/\r\n|\n|\r/).map(line => {
+    const cells = []; let cur = '', q = false;               // 따옴표로 감싼 칸 안의 쉼표는 구분자가 아님
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',' || ch === '\t' || ch === ';') { cells.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    cells.push(cur);
+    return cells.map(c => c.trim());
+  }).filter(r => r.some(c => c));
+  if (!rows.length) return [];
+  const HEAD = /^(이름|성명|성함|닉네임|별명|참가자|name|nickname|이름\s*\(.*\))$/i;
+  let col = rows[0].findIndex(c => HEAD.test(c)), from = 0;
+  if (col >= 0) from = 1; else col = 0;
+  return rows.slice(from).map(r => (r[col] || '').replace(/[\n,]/g, ' ').trim()).filter(Boolean);
+}
+$('csvBtn').onclick = () => $('csvFile').click();
+$('csvFile').onchange = async () => {
+  const f = $('csvFile').files[0]; $('csvFile').value = '';
+  if (!f) return;
+  if (f.size > 2e6) { $('msg').textContent = '파일이 너무 커요 (2MB 이하).'; return; }
+  const buf = await f.arrayBuffer();
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch (e) { try { text = new TextDecoder('euc-kr').decode(buf); } catch (e2) { text = new TextDecoder().decode(buf); } }
+  const names = namesFromCSV(text);
+  if (!names.length) { $('msg').textContent = '파일에서 이름을 찾지 못했어요.'; return; }
+  const cur = $('names').value.replace(/\s+$/, '');
+  $('names').value = (cur ? cur + '\n' : '') + names.join('\n');
+  $('names').dispatchEvent(new Event('input'));
+  $('msg').textContent = '';
+  $('nameCount').textContent = parseNames($('names').value).length + '명 (' + names.length + '명 불러옴)';
+};
+$('namesClear').onclick = () => { $('names').value = ''; $('names').dispatchEvent(new Event('input')); $('names').focus(); };
 // 명단은 입력 즉시 저장
-$('names').addEventListener('input', () => { cfg.names = $('names').value; saveCfg(); });
+$('names').addEventListener('input', () => { cfg.names = $('names').value; saveCfg(); $('msg').textContent = ''; });
 
 ROOM.boot();          // 주소에 ?room= 이 있으면 참가자로 입장, 아니면 홈 화면
 

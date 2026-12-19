@@ -3535,7 +3535,7 @@ const toggleFull = () => {
 };
 document.querySelectorAll('.fs, .fsr').forEach(b => { b.onclick = toggleFull; });
 document.addEventListener('fullscreenchange', () => {
-  document.querySelectorAll('.fs').forEach(b => { b.innerHTML = pxHTML(b.classList.contains('dk-btn') ? 'full:w' : 'full') + (document.fullscreenElement ? ' 창 모드' : ' 전체화면'); });
+  document.querySelectorAll('.fs, .fsr').forEach(b => { b.textContent = document.fullscreenElement ? '창 모드' : '전체화면'; });
 });
 // 카메라: 1등 추적 → 꼴등 추적 → 전체. 결승 컷 이후에 누르면 고른 시점으로 돌아감(다시 컷하지 않음)
 const CAM_CYCLE = [['follow', 'camera', '1등'], ['last', 'turtle', '꼴등'], ['overview', 'map', '전체']];
@@ -3821,7 +3821,7 @@ const ROOM = (() => {
     else showScreen('home');
   }
   $('lbStart').onclick = start;
-  $('lbClose').onclick = close;
+  $('lbClose').onclick = () => { if (!roster.length || confirm('홈으로 가면 방이 닫혀요. 참가자 ' + roster.length + '명이 방에서 나가게 돼요. 계속할까요?')) close(); };
   return Object.assign(R, { create, boot, backToLobby, onResult, close });
 })();
 

@@ -48,8 +48,7 @@
           background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:1.1em; transition:transform .12s, border-color .12s, background .12s; }
   .mode:hover, .mode:focus-visible { transform:translateY(-.2em); border-color:var(--accent); background:rgba(255,90,54,.1); outline:none; }
   .mode b { font-size:1.6em; font-weight:800; letter-spacing:-.02em; }
-  .mode span { color:#b4b8bf; font-size:.92em; line-height:1.5; margin-bottom:.7em; }
-  .mode .go { margin-top:auto; padding:.45em 1.2em; border-radius:2em; background:var(--accent); color:#fff; font-weight:800; font-size:.9em; }
+  .mode span { color:#b4b8bf; font-size:.92em; line-height:1.5; }
   #home .fs2 { position:absolute; top:1.2em; right:1.4em; }
   /* 대기실 (방장) */
   #lobby { display:grid; grid-template-columns:22em 1fr; grid-template-rows:auto minmax(0,1fr); gap:1.1em 1.4em; padding:1.5em 2.4em 2.4em; }
@@ -104,8 +103,19 @@
   #roomNote:empty { display:none; }
 
   /* ── 설정 화면 (2단) ── */
-  #setup { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto minmax(0,1fr); gap:1.3em 1.6em; padding:1.8em 3em 2.2em;
-           background:linear-gradient(135deg,#fff3ec 0%,#eef3ff 100%); }
+  #setup { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto minmax(0,1fr); gap:1.3em 1.6em; padding:1.8em 3em 2.2em; }
+  /* 일반 모드 설정도 홈과 같은 어두운 체커보드 테마 */
+  #setup.dark .card { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.1); box-shadow:none; backdrop-filter:blur(6px); }
+  #setup.dark label { color:#dfe1e5; }
+  #setup.dark textarea, #setup.dark input, #setup.dark select { background-color:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); color:#fff; }
+  #setup.dark select option { color:#1d2433; }
+  #setup.dark ::placeholder { color:rgba(255,255,255,.35); }
+  #setup.dark .hint { color:#9da1a9; }
+  #setup.dark #msg { color:#ff8fa3; }
+  #setup.dark .guide-btn { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); color:#e9eaec; }
+  #setup.dark .guide-btn:hover, #setup.dark .guide-btn:focus-visible { background:rgba(255,90,54,.14); border-color:var(--accent); }
+  #setup.dark .brand-logo { background:none; box-shadow:none; padding:0; }
+  #setup.dark .brand-logo img { height:2.1em; }
   .col { display:flex; flex-direction:column; min-height:0; gap:1em; }
   .brand { grid-column:1 / -1; display:flex; align-items:center; gap:1.1em; }
   .brand .fs { margin-left:auto; align-self:flex-start; }
@@ -217,7 +227,7 @@
   .lbl .pxi { height:1.15em; margin-right:.15em; }
   .toast .pxi { margin-right:.1em; }
   /* 어두운 바탕(경기 버튼·알림·순위판) 위 아이콘: 얇은 흰 테두리로 또렷하게 */
-  #ctrls .pxi, .toast .pxi, #hud .pxi { filter:drop-shadow(1px 0 0 rgba(255,255,255,.85)) drop-shadow(-1px 0 0 rgba(255,255,255,.85))
+  #ctrls .pxi, .toast .pxi, #hud .pxi, #setup.dark .guide-btn .pxi { filter:drop-shadow(1px 0 0 rgba(255,255,255,.85)) drop-shadow(-1px 0 0 rgba(255,255,255,.85))
                                                 drop-shadow(0 1px 0 rgba(255,255,255,.85)) drop-shadow(0 -1px 0 rgba(255,255,255,.85)); }
 </style>
 </head>
@@ -225,7 +235,7 @@
 <div id="app">
 
 <div id="home" class="screen dark">
-  <button class="fs dk-btn fs2" type="button"><img class="pxi" data-px="full:w" alt=""> 전체화면</button>
+  <button class="fs dk-btn fs2" type="button">전체화면</button>
   <div class="hero">
     <img src="assets/revolt-logo.png" alt="REVOLT RANDOM RACE">
   </div>
@@ -233,12 +243,10 @@
     <button class="mode" type="button" id="goNormal">
       <b>일반 모드</b>
       <span>명단을 입력하고 한 화면에서 바로 레이스를 돌려요.</span>
-      <div class="go">시작하기</div>
     </button>
     <button class="mode" type="button" id="goRoom">
       <b>참가자 모드</b>
       <span>QR코드로 입장해, 각자 폰에서 내 차 시점에서 즐겨요.</span>
-      <div class="go">방 만들기</div>
     </button>
   </div>
 </div>
@@ -248,8 +256,8 @@
     <img src="assets/revolt-logo.png" alt="">
     <b>참가자 모드 · 대기실</b>
     <div class="tools">
-      <button class="dk-btn" type="button" id="lbClose">← 방 닫고 홈으로</button>
-      <button class="fs dk-btn" type="button"><img class="pxi" data-px="full:w" alt=""> 전체화면</button>
+      <button class="dk-btn" type="button" id="lbClose">← 홈으로</button>
+      <button class="fs dk-btn" type="button">전체화면</button>
     </div>
   </div>
   <div class="dk-card lb-qr">
@@ -296,12 +304,12 @@
   <button class="dk-btn" type="button" id="reNick">닉네임 바꾸기</button>
 </div>
 
-<div id="setup" class="screen" hidden>
+<div id="setup" class="screen dark" hidden>
   <div class="brand">
     <h1 class="brand-logo"><img src="assets/revolt-logo.png" alt="REVOLT RANDOM RACE"></h1>
     <div class="tools">
-      <button class="back" type="button" id="setupHome">← 홈</button>
-      <button class="fs" type="button"><img class="pxi" data-px="full" alt=""> 전체화면</button>
+      <button class="dk-btn" type="button" id="setupHome">← 홈으로</button>
+      <button class="fs dk-btn" type="button">전체화면</button>
     </div>
   </div>
   <div class="col">
@@ -370,7 +378,7 @@
   <div id="ctrls" class="panel">
     <button id="btnCam"><img class="pxi" data-px="camera" alt=""> 1등</button>
     <button id="btnSpeed"><img class="pxi" data-px="ff" alt=""> 1x</button>
-    <button class="fsr" type="button"><img class="pxi" data-px="full:w" alt=""></button>
+    <button class="fsr" type="button">전체화면</button>
     <button id="btnQuit"><img class="pxi" data-px="close" alt=""> 그만</button>
   </div>
 </div>
